@@ -28,7 +28,7 @@ run java -cp "tool:$ASM" Captured game0.jar "$C/client-mapped.jar" game.jar
 L=(); while read -r j; do case $j in *.jar) L+=(--lib "$j");; esac; done < libs.txt; L+=(--lib "$GSON")
 # Baker.<init> has its own list of mods that can't be switched off, mod/late's ModGate keeps all on
 java -Xmx5g -cp "tool:baker:$TOOLS" chromium.fabric.Baker --game game.jar --out baked.jar --report report.txt --mods mods "${L[@]}" --runtime "$I"/mixinextras-*.jar --runtime "$I"/sponge-mixin-*.jar > bake.log 2>&1 || { tail -30 bake.log; exit 1; }
-grep -E '^Injections' report.txt; python3 -I "$R/mod/check_bake.py" report.txt
+grep -E '^Injections' report.txt; python3 -I "$R/mod/check_bake.py" report.txt baked.jar
 
 LIBS=$(paste -sd: libs.txt):$(grep '/teavm-' "$P" | paste -sd:)
 run javac -nowarn -proc:none --release 17 -cp "$GSON" -d rt "$R"/mod/types/rt/cobble/rt/*.java "$R"/mod/types/stub/cobble/rt/*.java; rm -f rt/cobble/rt/GenericTable.class
