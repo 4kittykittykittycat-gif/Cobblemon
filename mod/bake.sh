@@ -31,7 +31,8 @@ grep -E '^Injections' report.txt; python3 -I "$R/mod/check_bake.py" report.txt
 
 LIBS=$(paste -sd: libs.txt):$(grep '/teavm-' "$P" | paste -sd:)
 run javac -nowarn -proc:none --release 17 -cp "$GSON" -d rt "$R"/mod/types/rt/cobble/rt/*.java "$R"/mod/types/stub/cobble/rt/*.java; rm -f rt/cobble/rt/GenericTable.class
-run javac -nowarn -proc:none --release 17 -cp "rt:baked.jar:$GSON:$LIBS" -d late $(find "$R/mod/late" -name '*.java')
+python3 -I "$R/mod/layout.py" baked.jar "$(ls "$R"/versions/1.20.{1,4}/overlay/net/minecraft/network/syncher/EntityDataLayout.java 2>/dev/null | head -1)" gen/net/minecraft/network/syncher/EntityDataLayout.java
+run javac -nowarn -proc:none --release 17 -cp "rt:baked.jar:$GSON:$LIBS" -d late $(find "$R/mod/late" gen -name '*.java')
 python3 -I - "$GSON" <<'E3'
 import sys, zipfile
 from pathlib import Path
