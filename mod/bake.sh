@@ -39,7 +39,7 @@ from pathlib import Path
 b, g = zipfile.ZipFile("baked.jar"), zipfile.ZipFile(sys.argv[1]); late = {p.relative_to("late").as_posix() for p in Path("late").rglob("*.class")}
 with zipfile.ZipFile("toweave.jar", "w", zipfile.ZIP_DEFLATED, compresslevel=1) as o:
     for i in b.namelist():
-        if i.startswith("com/cobblemon/") and i not in late: o.writestr(zipfile.ZipInfo(i), b.read(i))
+        if i.startswith(("com/cobblemon/", "com/bedrockk/")) and i not in late: o.writestr(zipfile.ZipInfo(i), b.read(i))
     for i in late:
         if i.startswith("com/cobblemon/"): o.write(Path("late") / i, i)
     for i in g.namelist():
