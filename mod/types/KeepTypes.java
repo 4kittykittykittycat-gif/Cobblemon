@@ -46,6 +46,7 @@ public class KeepTypes {
 			if (n instanceof LdcInsnNode && n.getNext() instanceof LdcInsnNode) continue;
 			named.add(t.getInternalName());
 		}
+		named.add("com/cobblemon/mod/common/api/pokemon/PokemonSpecies$ShowdownSpecies"); // only ever written
 		todo.addAll(named);
 		while (!todo.isEmpty()) {
 			String n = todo.poll(); ClassNode c = mod(n); if (c == null || !want.add(n)) continue;
@@ -64,6 +65,7 @@ public class KeepTypes {
 			if (f.isEmpty() && k.isEmpty()) continue;
 			o.append(n.replace('/', '.')).append(' ').append(String.join(",", f)).append(' ').append(String.join(",", k)).append('\n'); ns++; fs += f.size(); cs += k.size();
 		}
+		o.append("com.bedrockk.molang.runtime.struct.VariableStruct map \nnet.minecraft.resources.ResourceLocation namespace,path \n");
 		Files.createDirectories(out); Files.writeString(out.resolve("cobble-reflected.txt"), o);
 		System.out.println("KeepTypes: reflection for " + ns + " classes, " + fs + " fields, " + cs + " constructors");
 	}

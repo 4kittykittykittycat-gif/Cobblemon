@@ -22,7 +22,6 @@ public class CobbleReflection implements ReflectionSupplier {
 	private Map<String, String[]> list;
 
 	private String[] of(ReflectionContext context, String name) {
-		if (!name.startsWith("com.cobblemon.") && !name.startsWith("cobbletest.")) return null;
 		if (this.list == null) {
 			this.list = new HashMap<>();
 			try (InputStream in = context.getClassLoader().getResourceAsStream("cobble-reflected.txt")) {
