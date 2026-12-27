@@ -63,7 +63,7 @@ final class WorldWorkerMain {
 				entries[i] = new EPKFileEntry(p[0], p.length > 1 ? p[1] : "");
 			}
 			PlatformRuntime.populateWorkerAssets(entries);
-			PlatformRuntime.getAssetsMapTeaVM().keySet().removeIf(name -> (name.startsWith("assets/") || name.startsWith("mod-") && name.contains("/assets/")) && !name.contains("/lang/en_us"));
+			PlatformRuntime.getAssetsMapTeaVM().keySet().removeIf(name -> (name.startsWith("assets/") || name.startsWith("mod-") && name.contains("/assets/")) && !name.contains("/lang/en_us") && !name.contains("/cobblemon/spawning/"));
 			EaglerHosted.webAssetMapSupplier = PlatformRuntime::getAssetsMapTeaVM;
 			SharedConstants.tryDetectVersion();
 			Bootstrap.bootStrap();
