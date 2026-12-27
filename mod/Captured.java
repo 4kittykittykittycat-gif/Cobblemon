@@ -21,12 +21,46 @@ public class Captured {
 					if (p.size() == q.size()) for (int i = 0; i < p.size(); i++) { if (!p.get(i).desc.equals(q.get(i).desc)) { m.clear(); break; } if (!p.get(i).name.equals(q.get(i).name)) m.put(x.name + "." + p.get(i).name, q.get(i).name); }
 					lambdas(x, y, m);
 					if (!m.isEmpty()) { ClassWriter w = new ClassWriter(0); new ClassReader(b).accept(new ClassRemapper(w, new SimpleRemapper(m)), 0); b = w.toByteArray(); n++; }
+					b = originals(node(b), y, b);
 				}
 				out.putNextEntry(new ZipEntry(e.getName())); out.write(b); out.closeEntry();
 			}
 		}
 		System.out.println("Lambdas: " + same + " the same as Mojang's, " + order + " matched by their order, " + ours + " only ours");
+		System.out.println("Originals: " + kept + " methods that we didn't change are Mojang's own again, " + changed + " are ours");
 		System.out.println("Captured: " + n + " classes with Mojang's names again");
+	}
+	static int kept, changed;
+	/** Mojang's compiler leaves variables out of its tables once they aren't used any more, and some mixins count on that. So a method
+	 * of a class we changed that still does the same is taken from Mojang's. */
+	static byte[] originals(ClassNode x, ClassNode y, byte[] b) {
+		Map<String, MethodNode> o = new HashMap<>(); for (MethodNode m : y.methods) o.put(m.name + m.desc, m);
+		Set<String> here = new HashSet<>(); for (MethodNode m : x.methods) here.add(m.name + m.desc); for (FieldNode f : x.fields) here.add(f.name + f.desc);
+		boolean any = false;
+		for (int i = 0; i < x.methods.size(); i++) {
+			MethodNode m = x.methods.get(i), q = o.get(m.name + m.desc); if (m.instructions.size() == 0) continue;
+			if (q == null || q.instructions.size() == 0 || (q.access & Opcodes.ACC_STATIC) != (m.access & Opcodes.ACC_STATIC) || m.tryCatchBlocks.size() != q.tryCatchBlocks.size() || !full(m).equals(full(q))) { changed++; continue; }
+			boolean fits = true; // everything of this class that it uses has to be in ours
+			for (AbstractInsnNode k : q.instructions) {
+				if (k instanceof MethodInsnNode s && s.owner.equals(x.name) && s.name.contains("$") && !here.contains(s.name + s.desc) || k instanceof FieldInsnNode f && f.owner.equals(x.name) && f.name.contains("$") && !here.contains(f.name + f.desc)) fits = false;
+				if (k instanceof InvokeDynamicInsnNode d) for (Object a : d.bsmArgs) if (a instanceof Handle h && h.getOwner().equals(x.name) && !here.contains(h.getName() + h.getDesc())) fits = false;
+			}
+			if (!fits) { changed++; continue; }
+			q.access = m.access; x.methods.set(i, q); kept++; any = true;
+		}
+		if (!any) return b;
+		ClassWriter w = new ClassWriter(0); x.accept(w); return w.toByteArray();
+	}
+	/** body() with the variables and jumps too */
+	static String full(MethodNode m) {
+		Map<LabelNode, Integer> at = new HashMap<>(); int p = 0; for (AbstractInsnNode i : m.instructions) { if (i instanceof LabelNode l) at.put(l, p); else if (i.getOpcode() >= 0) p++; }
+		StringBuilder t = new StringBuilder(body(m));
+		for (AbstractInsnNode i : m.instructions) {
+			if (i instanceof VarInsnNode v) t.append('v').append(v.var); else if (i instanceof IincInsnNode v) t.append('i').append(v.var).append('+').append(v.incr); else if (i instanceof JumpInsnNode j) t.append('j').append(at.get(j.label));
+			else if (i instanceof TableSwitchInsnNode s) { t.append('t').append(s.min).append(at.get(s.dflt)); for (LabelNode l : s.labels) t.append(',').append(at.get(l)); } else if (i instanceof LookupSwitchInsnNode s) { t.append('l').append(s.keys).append(at.get(s.dflt)); for (LabelNode l : s.labels) t.append(',').append(at.get(l)); }
+			if (i.getOpcode() == Opcodes.GOTO) t.append('g');
+		}
+		return t.toString();
 	}
 	static int same, order, ours;
 	static String kind(MethodNode m) { return m.name.substring(0, m.name.lastIndexOf('$') + 1) + m.desc + (m.access & Opcodes.ACC_STATIC); }
