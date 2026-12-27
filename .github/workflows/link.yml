@@ -1,0 +1,132 @@
+name: Cobblemon in the browser
+
+# Builds the browser version and plays it in Chrome on the runner. The build has Mojang's game in it, so on a
+# public repo it is deleted with the runner: only logs and pictures are kept. A private copy of this repo gets the file.
+on:
+  workflow_dispatch:
+    inputs:
+      optimization: { description: "SIMPLE, ADVANCED or FULL", default: "SIMPLE" }
+      version: { description: "Game version", default: "1.20.4" }
+      tests: { description: "Which tests, like: menu world", default: "" }
+      keep: { description: "yes: keep the finished file, locked so that only its owner can open it", default: "" }
+  push:
+    branches: [main, "port-*"]
+    paths-ignore: ["**.md"]
+
+permissions:
+  contents: write # the locked pictures go to the branch "out"
+
+concurrency:
+  # a push without a build doesn't stop the build that is running
+  group: link-${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[link]')) && format('{0}-{1}', github.ref, inputs.version) || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  link:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[link]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    # "tests: a b | c d" plays the two halves on two machines
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ${{ fromJSON(contains(github.event.head_commit.message || inputs.tests, ' | ') && '[1, 2]' || '[1]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which version
+        # "version: 1.20.1" in the commit message, otherwise 1.20.4
+        env: { MESSAGE: "${{ github.event.head_commit.message }}", INPUT: "${{ inputs.version }}" }
+        run: |
+          v=${INPUT:-$(sed -n 's/.*version: \(1\.20[.0-9]*\).*/\1/p' <<< "$MESSAGE" | head -1)}
+          v=${v:-1.20.1}
+          [ -f "versions/$v/version.json" ]
+          echo "GAME_VERSION=$v" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_gameVersion=$v" >> "$GITHUB_ENV"
+      - run: bash ci/swap.sh
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "25" }
+      - uses: gradle/actions/setup-gradle@v4
+      - uses: actions/cache@v4
+        with:
+          path: cache/dl
+          key: dl-${{ env.GAME_VERSION }}-${{ hashFiles('scripts/prepare_game.py', format('versions/{0}/version.json', env.GAME_VERSION)) }}
+      - uses: actions/cache@v4
+        with: { path: cache/sounds, key: "sounds-${{ env.GAME_VERSION }}-q0" }
+      - uses: actions/cache@v4
+        with: { path: cache/mod, key: "mod-${{ hashFiles('mod/files.txt') }}" }
+      - run: |
+          set -o pipefail
+          python3 -I scripts/prepare_game.py $GAME_VERSION cache cache/game 2>&1 | grep -vE '^WARN|processed twice'
+          python3 -I scripts/apply_patches.py $GAME_VERSION cache cache/game
+          chmod +x gradlew
+      - name: Link
+        shell: bash {0}
+        run: |
+          scripts/link.sh client net.lax1dude.eaglercraft.v1_8.internal.wasm_gc_teavm.MainClass classes.wasm ${{ inputs.optimization || (contains(github.event.head_commit.message, '[full]') && 'FULL') || (contains(github.event.head_commit.message, '[advanced]') && 'ADVANCED') || 'SIMPLE' }} names > link.log 2>&1
+          code=$?
+          python3 -I scripts/link_errors.py link.log | tee link-errors.txt
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: "link-errors-${{ matrix.part }}", path: link-errors.txt, retention-days: 7, if-no-files-found: ignore }
+      - name: Put the page together
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          scripts/package.sh
+      - name: Start it in Chrome
+        env: { MESSAGE: "${{ github.event.head_commit.message || format('tests: {0}', inputs.tests) }}" }
+        timeout-minutes: 220
+        run: |
+          pip install -q playwright websockets pillow numpy
+          python3 tests/game/wisp.py > wisp.log 2>&1 &
+          python3 tests/game/hub.py 8127 25570 > hub.log 2>&1 &
+          export SERVER_DIR=$PWD/cache/dl/server
+          tests/game/server.sh $SERVER_DIR > server.log 2>&1 &
+          # "tests: menu world" in the commit message runs only those
+          only=$(sed -n 's/.*tests:\([a-z |]*\).*/\1/p' <<< "$MESSAGE" | head -1 | cut -d'|' -f${{ matrix.part }})
+          # "tests: long long file" is the long test twice in a row, on the one file that players get
+          [[ $only == *long* ]] && t=12600 || t=14000
+          TEST_SECONDS=$t python3 tests/game/play.py web/dist test-out $only
+      - name: Console output
+        if: always()
+        run: |
+          tail -n 60 server.log wisp.log hub.log || true
+          [ -f test-out/console.txt ] || exit 0
+          python3 -I scripts/wasm_names.py web/dist/classes.wasm test-out/report.txt test-out/console.txt > test-out/readable.txt || true
+          cat test-out/profile.txt || true
+          head -c 60000 test-out/readable.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "test-pictures${{ matrix.part == 2 && '-2' || '' }}", path: test-out, retention-days: 7, if-no-files-found: ignore }
+      # On a public repo anybody can download what a run keeps, and the finished file has Mojang's game in it. So it is locked
+      # with the public half of a key (.github/keys/builds.pem, or the one named like the branch). The other half is not on GitHub.
+      - name: Lock the finished file
+        if: inputs.keep == 'yes' && matrix.part == 1
+        run: |
+          key=$PWD/.github/keys/$(basename "$GITHUB_REF_NAME").pem; [ -f "$key" ] || key=$PWD/.github/keys/builds.pem
+          mkdir locked && cd web/dist
+          sha256sum Eaglercraft-Online-*.html | tee ../../locked/sha256.txt
+          for f in Eaglercraft-Online-*.html; do gzip -9 -c "$f" | openssl cms -encrypt -binary -stream -aes-256-cbc -outform DER -out "../../locked/$f.gz.locked" "$key"; done
+          ls -la ../../locked
+      - uses: actions/upload-artifact@v4
+        if: inputs.keep == 'yes' && matrix.part == 1
+        with: { name: locked, path: locked, retention-days: 2 }
+      - name: Keep the build (private repos only)
+        if: github.event.repository.private == true
+        uses: actions/upload-artifact@v4
+        with: { name: "Eaglercraft-Online-${{ env.GAME_VERSION }}", path: web/dist, retention-days: 14 }
+      # pictures and, with [keep], the finished file. Locked like the dump: nobody else can open them
+      - name: Hand over
+        if: always()
+        env: { B: "${{ matrix.part == 2 && 'out2' || 'out' }}${{ github.ref_name != 'main' && '-full' || '' }}" }
+        run: |
+          mkdir -p over up; cp -r test-out over/ 2>/dev/null || true
+          [[ "${{ contains(github.event.head_commit.message, '[keep]') && matrix.part == 1 }}" == true ]] && cp web/dist/Eaglercraft-Online-*.html over/ || true
+          tar c over | gzip -1 | openssl cms -encrypt -binary -stream -aes-256-cbc -outform DER -out all.locked .github/keys/builds.pem
+          split -b 45m all.locked up/out.; cd up; ls -l
+          git init -q; git config user.name build; git config user.email build@users.noreply.github.com; git config http.postBuffer 524288000
+          git remote add o "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY"
+          git checkout -q --orphan $B
+          for f in out.*; do git add "$f"; git commit -qm "part $f of ${GITHUB_SHA::7}"; git push -qf o $B; done

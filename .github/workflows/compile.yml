@@ -1,0 +1,58 @@
+name: Compile check
+
+on:
+  push:
+    branches: [main, "port-*"]
+    paths-ignore: ["**.md"]
+  workflow_dispatch:
+    inputs:
+      version: { description: "Game version", default: "1.20.1" }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: compile-${{ github.ref }}-${{ inputs.version }}
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[compile]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Which version
+        # "version: 1.20.1" in the commit message, otherwise 1.20.4
+        env: { MESSAGE: "${{ github.event.head_commit.message }}", INPUT: "${{ inputs.version }}" }
+        run: |
+          v=${INPUT:-$(sed -n 's/.*version: \(1\.20[.0-9]*\).*/\1/p' <<< "$MESSAGE" | head -1)}
+          v=${v:-1.20.1}
+          [ -f "versions/$v/version.json" ]
+          echo "GAME_VERSION=$v" >> "$GITHUB_ENV"
+          echo "ORG_GRADLE_PROJECT_gameVersion=$v" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "25" }
+      - uses: gradle/actions/setup-gradle@v4
+      # Only Mojang's own downloads are kept between runs, never the decompiled source.
+      - uses: actions/cache@v4
+        with:
+          path: cache/dl
+          key: dl-${{ env.GAME_VERSION }}-${{ hashFiles('scripts/prepare_game.py', format('versions/{0}/version.json', env.GAME_VERSION)) }}
+      - name: Download and decompile the game
+        run: python3 -I scripts/prepare_game.py $GAME_VERSION cache cache/game 2>&1 | grep -vE '^WARN|processed twice'
+        shell: bash -eo pipefail {0}
+      - name: Apply our patches
+        run: python3 -I scripts/apply_patches.py $GAME_VERSION cache cache/game
+      - name: Compile
+        shell: bash {0}
+        run: |
+          chmod +x gradlew
+          ./gradlew ${GRADLE_TASKS:-:game:compileJava :platform-teavm:compileJava} --continue --console=plain --no-daemon > compile.log 2>&1
+          code=$?
+          # error lines only: the log must not carry the game's source
+          python3 -I scripts/errors.py compile.log | tee errors.txt
+          exit $code
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: compile-errors, path: errors.txt, retention-days: 7 }

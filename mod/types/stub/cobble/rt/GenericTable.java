@@ -1,0 +1,1 @@
+package cobble.rt; import java.lang.reflect.Type; class GenericTable { static Type field(String c, String f) { return null; } static Type[] supers(String c) { return null; } static String params(String c) { return null; } static String flags(String c, String f) { return null; } static java.lang.annotation.Annotation[] annotations(String c, String f) { return null; } }

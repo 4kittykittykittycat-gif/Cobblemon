@@ -1,0 +1,25 @@
+#!/usr/bin/env python3
+"""browser.py <game sources> [start]: what our own files do differently with the mod. scripts/apply_patches.py runs it,
+the second time ("start") when Mojang's changed files are there too."""
+import sys
+from pathlib import Path
+D = Path(sys.argv[1])
+
+
+def edit(f, *pairs):
+    p = D / f
+    s = p.read_text()
+    for a, b in pairs:
+        if s.count(a) != 1:
+            sys.exit(f"browser.py: {f} has {s.count(a)} times {a!r}")
+        s = s.replace(a, b, 1)
+    p.write_text(s)
+
+
+if len(sys.argv) > 2:
+    # Fabric starts the mods here, before the game reads its options and its files
+    edit("net/minecraft/client/Minecraft.java", ("\t\tClientPackSource v2 = new ClientPackSource(", "\t\tchromium.fabric.FabricStart.client(this.gameDirectory, this);\n\t\tClientPackSource v2 = new ClientPackSource("))
+else:
+    # realms say in every list, also in our other versions, that they need the mod
+    edit("eaglercraftonline/RealmHost.java", ("SharedConstants.getCurrentVersion().getName()", 'SharedConstants.getCurrentVersion().getName() + "-Cobblemon"'))
+    edit("eaglercraftonline/EaglercraftOnlineBuild.java", ('" by maz_35"', '" by maz_35, Cobblemon 1.5.2 by the Cobblemon team"'))

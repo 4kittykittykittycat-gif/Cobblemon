@@ -1,0 +1,2 @@
+const fs=require('fs');require('./'+process.argv[2]);
+require('./battles.js')(globalThis.CobblemonShowdown,JSON.parse(fs.readFileSync(__dirname+'/data.json')),+process.argv[3]).then(r=>{fs.writeFileSync(process.argv[4],r.out);if(process.argv[5])fs.writeFileSync(process.argv[5],r.used.join('\n'));delete r.out;r.used=r.used.length;r.missing=[...new Set(r.missing)].join(' ').slice(0,900);delete r.errors;console.log(r)});

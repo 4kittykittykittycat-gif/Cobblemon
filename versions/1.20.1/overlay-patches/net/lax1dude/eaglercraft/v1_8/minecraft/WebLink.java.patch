@@ -1,0 +1,6 @@
+--- a/net/lax1dude/eaglercraft/v1_8/minecraft/WebLink.java
++++ b/net/lax1dude/eaglercraft/v1_8/minecraft/WebLink.java
+@@ -52,3 +52,2 @@
+ 		link.onClose = onClose;
+-		Connection.setInitialProtocolAttributes(link);
+ 		synchronized (pumped) {
