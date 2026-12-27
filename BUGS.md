@@ -3,13 +3,14 @@
 B-605 (the hint on top of the crash report), B-606 (empty Language screen) and B-608 (worlds from older versions can't be converted) from Chat D are also in 1.20.2 and 1.20.
 Their fixes are taken over here (`git cherry-pick`), they are described on branch `port-1.20.6`. Seen working in 1.20.2: B-605 and B-606 in run 51408852872 (pictures), B-608 together with B-206 in run 51414260858.
 
-## B-807 | open | crash | all versions, also 1.20 to 1.20.6
+## B-807 | fixed | crash | all versions, also 1.20 to 1.20.6
 What happens: the game crashes while a sound that starts over and over is played: the air of the Nether and being under water (the only sounds of the game that are streamed and loop). "requested new array is too large", in LoopingAudioStream.
 How to make it happen: stay in one biome of the Nether for 4 to 7 minutes, or under water for 4 to 5 (worked out from the length of the real sounds; in the run about 5 minutes).
 Found in build: run 52065781409 (1.21, aa9a9b4), test uses.
 Real cause: TeaVM's BufferedInputStream doubles its memory at every end of the sound, also when nothing is missing. Shown with the class itself: 100 KB read 14 times, 1 GB of memory, then the crash. Before that it takes more and more memory.
 Fix, and commit: LoopingAudioStream keeps the bytes of the sound once (edits_121.py). For 1.20 to 1.20.6 on branch sound-1.20 (edits_1204.py), not built yet.
 Tested again in build:
+- Tested again in the finished builds of all seven 1.20 versions (Dec 27): 1.20 U3, 1.20.1 U5, 1.20.2 U3, 1.20.3 U5, 1.20.4 U5, 1.20.5 U2, 1.20.6 U2.
 
 ## B-075 | open | small | all versions, seen in 1.20.1
 What happens: very rarely the text of a new sign is lost. The player sees it until the world is opened again, but the world has an empty sign: "tried to change non-editable sign".
