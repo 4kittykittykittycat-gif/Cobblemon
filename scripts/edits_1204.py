@@ -917,3 +917,10 @@ edit("net/minecraft/server/level/ChunkMap",
 # --- a tab in the background: the world stands still, so the page has to as well, or the player walks and falls on without it
 edit("net/minecraft/client/Minecraft",
      ("this.overlay != null && this.overlay.isPauseScreen())\n", "this.overlay != null && this.overlay.isPauseScreen()\n				|| eaglercraftonline.EaglercraftOnline.away())\n"))
+
+# the browser's BufferedInputStream doubles its memory every time a looping sound starts over; after 13 rounds the game crashed (B-807)
+edit("net/minecraft/client/sounds/LoopingAudioStream",
+     ("import java.io.BufferedInputStream;\n", "import java.io.ByteArrayInputStream;\n"),
+     ("	private final BufferedInputStream bufferedInputStream;\n", "	private final ByteArrayInputStream bufferedInputStream;\n"),
+     ("		this.bufferedInputStream = new BufferedInputStream(v1);\n		this.bufferedInputStream.mark(Integer.MAX_VALUE);\n",
+      "		this.bufferedInputStream = new ByteArrayInputStream(v1.readAllBytes());\n		v1.close();\n"))
