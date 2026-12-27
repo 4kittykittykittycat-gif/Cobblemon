@@ -55,6 +55,7 @@ with zipfile.ZipFile("final.jar", "w", zipfile.ZIP_DEFLATED, compresslevel=1) as
         for p in sorted(Path(d).rglob("*.class")):
             n = p.relative_to(d).as_posix()
             if n not in seen: seen.add(n); o.write(p, n)
+    o.write("woven/cobble-reflected.txt", "cobble-reflected.txt")
     z = zipfile.ZipFile("baked.jar")
     for i in z.namelist():
         if i.endswith(".class") and i not in seen: seen.add(i); o.writestr(zipfile.ZipInfo(i), z.read(i))

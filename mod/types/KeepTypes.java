@@ -24,12 +24,48 @@ public class KeepTypes {
 		table(prefixes);
 		// 2. final fields can be set by reflection in Java, TeaVM has no setter for them; and the calls go to Generics
 		int fields = 0, calls = 0, made = emptyConstructors();
+		reflected();
 		for (ClassNode c : all.values()) {
 			if (!c.name.startsWith("kotlin/")) for (FieldNode f : c.fields) if ((f.access & Opcodes.ACC_FINAL) != 0 && (f.access & Opcodes.ACC_STATIC) == 0) { f.access &= ~Opcodes.ACC_FINAL; fields++; }
 			for (MethodNode m : c.methods) calls += calls(c, m);
 			ClassWriter w = new ClassWriter(0); c.accept(w); write(c.name, w.toByteArray());
 		}
 		System.out.println("KeepTypes: " + all.size() + " classes, " + fields + " fields opened, " + calls + " calls moved, " + anns + " annotations kept, " + made + " empty constructors added");
+	}
+
+	static ClassNode mod(String n) { return n != null && n.startsWith("com/cobblemon/") ? all.get(n) : null; }
+	/** Blocks, screens, entities, commands... never go through Gson */
+	static boolean plain(ClassNode c) { while (true) { if (c.superName == null || c.superName.equals("java/lang/Object") || c.superName.equals("java/lang/Enum")) return true; c = mod(c.superName); if (c == null) return false; } }
+	static final Set<String> MADE_WITH = Set.of("()V", "(Ljava/util/UUID;)V", "(Ljava/util/UUID;Ljava/util/UUID;)V", "(Lnet/minecraft/resources/ResourceLocation;Lnet/minecraft/advancements/critereon/ContextAwarePredicate;)V");
+	/** Reflection on every class is more than TeaVM can take. These are the classes that Gson or Cobblemon can get their hands on: the ones
+	 * whose class is named somewhere in the code, and everything that their fields hold. TeaVM's side of it is CobbleReflection. */
+	static void reflected() throws IOException {
+		Set<String> named = new TreeSet<>(), want = new TreeSet<>(); Deque<String> todo = new ArrayDeque<>();
+		for (ClassNode c : all.values()) if (c.name.startsWith("com/cobblemon/")) for (MethodNode m : c.methods) for (AbstractInsnNode i : m.instructions) if (i instanceof LdcInsnNode l && l.cst instanceof Type t && t.getSort() == Type.OBJECT) {
+			AbstractInsnNode n = i.getNext(); // the owner of a property that Kotlin only wants the name of
+			if (n instanceof LdcInsnNode && n.getNext() instanceof LdcInsnNode) continue;
+			named.add(t.getInternalName());
+		}
+		todo.addAll(named);
+		while (!todo.isEmpty()) {
+			String n = todo.poll(); ClassNode c = mod(n); if (c == null || !want.add(n)) continue;
+			if (!plain(c)) continue;
+			todo.add(c.superName);
+			for (FieldNode f : c.fields) if ((f.access & (Opcodes.ACC_STATIC | Opcodes.ACC_TRANSIENT)) == 0) {
+				var x = java.util.regex.Pattern.compile("com/cobblemon/[A-Za-z0-9_/$]+").matcher(f.signature != null ? f.signature : f.desc); while (x.find()) todo.add(x.group());
+			}
+		}
+		StringBuilder o = new StringBuilder(); int fs = 0, cs = 0, ns = 0;
+		for (String n : want) {
+			ClassNode c = all.get(n); List<String> f = new ArrayList<>(), k = new ArrayList<>(); boolean en = (c.access & Opcodes.ACC_ENUM) != 0;
+			if ((c.access & Opcodes.ACC_INTERFACE) != 0) continue;
+			if (plain(c)) for (FieldNode x : c.fields) if (en ? (x.access & Opcodes.ACC_ENUM) != 0 : (x.access & Opcodes.ACC_STATIC) == 0 && !x.name.contains("$")) f.add(x.name);
+			if (!en && (c.access & Opcodes.ACC_ABSTRACT) == 0) for (MethodNode m : c.methods) if (m.name.equals("<init>") && MADE_WITH.contains(m.desc)) k.add(m.desc);
+			if (f.isEmpty() && k.isEmpty()) continue;
+			o.append(n.replace('/', '.')).append(' ').append(String.join(",", f)).append(' ').append(String.join(",", k)).append('\n'); ns++; fs += f.size(); cs += k.size();
+		}
+		Files.createDirectories(out); Files.writeString(out.resolve("cobble-reflected.txt"), o);
+		System.out.println("KeepTypes: reflection for " + ns + " classes, " + fs + " fields, " + cs + " constructors");
 	}
 
 	/** Java can make an object without calling a constructor, and Gson does that for classes without an empty one. TeaVM can't, so they get one. */
