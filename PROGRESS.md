@@ -1,6 +1,6 @@
 # Progress
 
-**Dec 27: new files of all 1.20 versions with the fix of B-807 (crash in the Nether and under water), branch sound-1.20. Sent to maz_35: 1.20.1 U5 (runs 52109261734, 52124965872), 1.20.3 U5 (52112782164, 52133589894).**
+**Dec 27: new files of all 1.20 versions with the fix of B-807 (crash in the Nether and under water), branch sound-1.20. Sent to maz_35: 1.20.1 U5 (runs 52109261734, 52124965872), 1.20.3 U5 (52112782164, 52133589894), 1.20.4 U5 (52102802377, file 52129540317, uses and ends 52137842966).**
 
 | Version | State | Who |
 |---|---|---|
