@@ -66,6 +66,12 @@ public class KeepTypes {
 			m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, G, "parameterized", "(Ljava/lang/reflect/Type;[Ljava/lang/reflect/Type;)Lcom/google/gson/reflect/TypeToken;")); m.instructions.add(new InsnNode(Opcodes.ARETURN));
 			m.maxStack = 2; return 1;
 		}
+		// Cobblemon doesn't send its data to a player in the same program. Here the page and the world are two programs
+		if (c.name.equals("com/cobblemon/mod/common/data/CobblemonDataProvider") && m.name.equals("sync")) {
+			int k = 0;
+			for (AbstractInsnNode i : m.instructions) if (i instanceof MethodInsnNode s && s.name.equals("isMemoryConnection")) { m.instructions.insertBefore(i, new InsnNode(Opcodes.POP)); m.instructions.set(i, new InsnNode(Opcodes.ICONST_0)); k++; }
+			if (k != 1) throw new IllegalStateException("CobblemonDataProvider.sync looks different");
+		}
 		for (AbstractInsnNode i : m.instructions) if (i instanceof MethodInsnNode s) {
 			String key = s.owner + "." + s.name, to = switch (key) {
 				case "java/lang/reflect/Field.getGenericType" -> "field";
