@@ -6,6 +6,7 @@ R=$(cd "$(dirname "$0")/.." && pwd); P=$(realpath "$1"); C=$(realpath "$2"); mkd
 run() { "$@" 2>&1 | { grep -vE '^Picked up|^Note:' || true; }; return "${PIPESTATUS[0]}"; }
 python3 -I "$R/mod/fetch.py" "$C/mod"
 I=$C/mod; ASM=$(ls "$I"/asm*.jar | paste -sd:); TOOLS=$ASM:$(ls "$I"/{failureaccess,gson,guava,mixinextras,sponge}*.jar | paste -sd:)
+cmp -s "$R/mod/fabric_names.py" names.py && cmp -s "$R/mod/prepare_mods.py" prep.py || { rm -rf mods whole; cp "$R/mod/fabric_names.py" names.py; cp "$R/mod/prepare_mods.py" prep.py; }
 [ -f mods/cobblemon.jar ] || python3 -I "$R/mod/prepare_mods.py" "$I" "$C/dl/client.txt" "$W"
 rm -rf tool baker rt late woven; mkdir -p tool baker rt late woven
 unzip -qo "$I/baker.jar" 'META-INF/*' 'chromium/*' 'chromium-bundled/*' -d baker # not the class of 26.2's game

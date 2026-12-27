@@ -104,6 +104,14 @@ public class KeepTypes {
 			m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, G, "parameterized", "(Ljava/lang/reflect/Type;[Ljava/lang/reflect/Type;)Lcom/google/gson/reflect/TypeToken;")); m.instructions.add(new InsnNode(Opcodes.ARETURN));
 			m.maxStack = 2; return 1;
 		}
+		// small things of Java that TeaVM doesn't have
+		for (AbstractInsnNode i : m.instructions) {
+			if (i instanceof TypeInsnNode t && t.desc.equals("java/security/InvalidParameterException")) { t.desc = "java/lang/IllegalArgumentException"; n++; }
+			if (!(i instanceof MethodInsnNode s)) continue;
+			if (s.owner.equals("java/security/InvalidParameterException")) s.owner = "java/lang/IllegalArgumentException";
+			if (s.owner.equals("java/io/PrintWriter") && s.name.equals("<init>") && s.desc.equals("(Ljava/io/File;)V")) { m.instructions.insertBefore(i, new MethodInsnNode(Opcodes.INVOKESTATIC, "cobble/rt/Java", "writer", "(Ljava/io/File;)Ljava/io/Writer;")); s.desc = "(Ljava/io/Writer;)V"; n++; }
+			if (s.owner.equals("java/util/concurrent/ConcurrentHashMap") && s.name.equals("forEachValue")) { s.setOpcode(Opcodes.INVOKESTATIC); s.owner = "cobble/rt/Java"; s.desc = "(Ljava/util/concurrent/ConcurrentHashMap;" + s.desc.substring(1); n++; }
+		}
 		// Cobblemon doesn't send its data to a player in the same program. Here the page and the world are two programs
 		if (c.name.equals("com/cobblemon/mod/common/data/CobblemonDataProvider") && m.name.equals("sync")) {
 			int k = 0;
@@ -135,7 +143,7 @@ public class KeepTypes {
 			Set<String> late = new HashSet<>();
 			for (MethodNode m : c.methods) for (AbstractInsnNode i : m.instructions) if (i instanceof MethodInsnNode s && s.name.equals("throwUninitializedPropertyAccessException") && s.getPrevious() instanceof LdcInsnNode l) late.add((String) l.cst);
 			for (FieldNode f : c.fields) {
-				if (f.signature != null) e.sig.put(f.name, f.signature);
+				if (f.signature != null && !f.signature.contains("juuxel/")) e.sig.put(f.name, f.signature);
 				if ((f.access & Opcodes.ACC_STATIC) != 0) continue;
 				String fl = ((f.access & Opcodes.ACC_FINAL) != 0 ? "f" : "") + (late.contains(f.name) ? "l" : ""); if (!fl.isEmpty()) e.flags.put(f.name, fl);
 			}

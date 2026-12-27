@@ -40,7 +40,7 @@ def table(inter, proguard):
 
 # numbers that Fabric uses twice: the meaning that mods use
 TWICE = {"method_14452": "getPositions"}
-WORD = re.compile(r"net([/.])minecraft[/.](?:[A-Za-z0-9_/.]+\$)*class_\d+(?:\$class_\d+)*|\b(?:method|field|comp)_\d+(?!\d)")
+WORD = re.compile(r"(?:net([/.])minecraft|com([/.])mojang)[/.](?:[A-Za-z0-9_/.]+\$)*class_\d+(?:\$class_\d+)*|\b(?:method|field|comp)_\d+(?!\d)")
 
 
 class Names:
@@ -49,10 +49,11 @@ class Names:
     def text(self, s):
         def f(m):
             t = m[0]
-            if m[1]:
+            dot = m[1] or m[2]
+            if dot:
                 r = self.c.get(t.replace(".", "/"))
                 if r is None: self.miss.add(t); return t
-                return r.replace("/", m[1])
+                return r.replace("/", dot)
             r = self.m.get(t)
             if r is None: self.miss.add(t); return t
             return r
