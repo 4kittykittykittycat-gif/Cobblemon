@@ -59,6 +59,13 @@ public class KeepTypes {
 				m.maxStack = 2; return 1;
 			}
 		}
+		// checks the number of arguments against the class, which is only known for the mod's own classes
+		if (c.name.equals("com/google/gson/reflect/TypeToken") && m.name.equals("getParameterized")) {
+			m.instructions.clear(); m.tryCatchBlocks.clear(); m.localVariables = null;
+			m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
+			m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, G, "parameterized", "(Ljava/lang/reflect/Type;[Ljava/lang/reflect/Type;)Lcom/google/gson/reflect/TypeToken;")); m.instructions.add(new InsnNode(Opcodes.ARETURN));
+			m.maxStack = 2; return 1;
+		}
 		for (AbstractInsnNode i : m.instructions) if (i instanceof MethodInsnNode s) {
 			String key = s.owner + "." + s.name, to = switch (key) {
 				case "java/lang/reflect/Field.getGenericType" -> "field";

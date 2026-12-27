@@ -35,6 +35,8 @@ public final class Generics {
 	/** "f" = was final in the source, "l" = lateinit */
 	public static boolean has(Field f, String flag) { String s = GenericTable.flags(f.getDeclaringClass().getName(), f.getName()); return s != null && s.contains(flag); }
 
+	public static com.google.gson.reflect.TypeToken<?> parameterized(Type raw, Type[] args) { return com.google.gson.reflect.TypeToken.get($Gson$Types.newParameterizedTypeWithOwner(null, raw, args)); }
+
 	// used by the generated table
 	static Type raw(Class<?> c) { return (Type) (Object) c; }
 	static Type param(Class<?> owner, Class<?> raw, Type[] args) { return $Gson$Types.newParameterizedTypeWithOwner(owner == null ? null : raw(owner), raw(raw), args); }
