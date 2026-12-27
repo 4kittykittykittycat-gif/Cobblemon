@@ -48,8 +48,32 @@ public class Captured {
 			if (!fits) { changed++; continue; }
 			q.access = m.access; x.methods.set(i, q); kept++; any = true;
 		}
-		if (!any) return b;
-		ClassWriter w = new ClassWriter(0); x.accept(w); return w.toByteArray();
+		if (any) { ClassWriter w = new ClassWriter(0); x.accept(w); b = w.toByteArray(); }
+		ClassNode c = new ClassNode(); new ClassReader(b).accept(c, ClassReader.EXPAND_FRAMES); for (MethodNode m : c.methods) dead(m);
+		ClassWriter w = new ClassWriter(0); c.accept(w); return w.toByteArray();
+	}
+	/** Takes variables that nobody reads any more out of a method's tables, like Mojang's build does. */
+	static void dead(MethodNode m) {
+		int n = m.instructions.size(); if (n == 0) return; AbstractInsnNode[] a = m.instructions.toArray(); Map<AbstractInsnNode, Integer> at = new HashMap<>(); boolean frames = false;
+		for (int i = 0; i < n; i++) { at.put(a[i], i); if (a[i] instanceof FrameNode) frames = true; } if (!frames) return;
+		BitSet[] live = new BitSet[n + 1]; for (int i = 0; i <= n; i++) live[i] = new BitSet();
+		List<List<Integer>> handlers = new ArrayList<>(); for (int i = 0; i < n; i++) handlers.add(new ArrayList<>()); for (TryCatchBlockNode t : m.tryCatchBlocks) for (int i = at.get(t.start); i < at.get(t.end); i++) handlers.get(i).add(at.get(t.handler));
+		for (boolean again = true; again;) {
+			again = false;
+			for (int i = n - 1; i >= 0; i--) {
+				BitSet v = new BitSet(); int op = a[i].getOpcode();
+				if (a[i] instanceof JumpInsnNode j) v.or(live[at.get(j.label)]); else if (a[i] instanceof TableSwitchInsnNode t) { v.or(live[at.get(t.dflt)]); for (LabelNode l : t.labels) v.or(live[at.get(l)]); } else if (a[i] instanceof LookupSwitchInsnNode t) { v.or(live[at.get(t.dflt)]); for (LabelNode l : t.labels) v.or(live[at.get(l)]); }
+				if (!(op == Opcodes.GOTO || op == Opcodes.ATHROW || op >= Opcodes.IRETURN && op <= Opcodes.RETURN || op == Opcodes.TABLESWITCH || op == Opcodes.LOOKUPSWITCH)) v.or(live[i + 1]);
+				if (a[i] instanceof VarInsnNode x) { if (op >= Opcodes.ILOAD && op <= Opcodes.ALOAD) v.set(x.var); else if (op >= Opcodes.ISTORE && op <= Opcodes.ASTORE) v.clear(x.var); } else if (a[i] instanceof IincInsnNode x) v.set(x.var);
+				for (int h : handlers.get(i)) v.or(live[h]);
+				if (!v.equals(live[i])) { live[i] = v; again = true; }
+			}
+		}
+		for (int i = 0; i < n; i++) if (a[i] instanceof FrameNode f && f.local != null) {
+			List<Object> l = new ArrayList<>(f.local); int slot = 0;
+			for (int k = 0; k < l.size(); k++) { Object t = l.get(k); int size = t == Opcodes.LONG || t == Opcodes.DOUBLE ? 2 : 1; if (!(slot == 0 && (m.access & Opcodes.ACC_STATIC) == 0) && t != Opcodes.TOP && !live[i].get(slot)) { l.set(k, Opcodes.TOP); if (size == 2) { l.add(k + 1, Opcodes.TOP); k++; } } slot += size; }
+			while (!l.isEmpty() && l.get(l.size() - 1) == Opcodes.TOP) l.remove(l.size() - 1); f.local = l;
+		}
 	}
 	/** body() with the variables and jumps too */
 	static String full(MethodNode m) {
