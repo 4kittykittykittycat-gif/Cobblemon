@@ -136,7 +136,7 @@ final class EaglerSlf4jLogger implements Logger {
 
 	@Override
 	public boolean isDebugEnabled() {
-		return enabled(Level.DEBUG);
+		return true;
 	}
 
 	@Override
