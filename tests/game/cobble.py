@@ -981,6 +981,46 @@ def t_lag(g):
     P.leave(g)
 
 
+def t_same(g):
+    """The same flight over the same new land, for comparing two builds: standing, flying for a minute, digging and building."""
+    g.menu()
+    g.click("Singleplayer")
+    s = g.until("world list", lambda s: s["screen"] in ("SelectWorldScreen", "CreateWorldScreen"), 180)
+    if s["screen"] == "SelectWorldScreen":
+        g.click("Create New World")
+        g.screen("CreateWorldScreen", 180)
+    g.click("Game Mode")
+    g.click("Game Mode")
+    g.click("World", "TabButton")
+    g.pg.wait_for_timeout(800)
+    g.aim(425, 173)
+    g.pg.mouse.down(); g.pg.wait_for_timeout(60); g.pg.mouse.up()
+    g.pg.keyboard.type("eaglercraft", delay=30)
+    g.click("Create New World", "Button")
+    P.enter(g)
+    for c in ("/gamerule doMobSpawning false", "/gamerule doDaylightCycle false", "/gamerule doWeatherCycle false", "/time set 6000", "/kill @e[type=!player]"):
+        g.command(c)
+    for _ in range(2):
+        g.key(" ", 60)
+    g.command("/tp @s 200 120 200 45 30")
+    g.pg.wait_for_timeout(60000)
+    s = Spikes(g, "same place, standing 20 s")
+    g.pg.wait_for_timeout(20000)
+    s.stop()
+    s = Spikes(g, "same flight, 60 s")
+    g.pg.keyboard.down("w")
+    g.pg.wait_for_timeout(60000)
+    g.pg.keyboard.up("w")
+    s.stop()
+    g.pg.wait_for_timeout(30000)
+    s = Spikes(g, "same place, 40 blocks change around the player")
+    for i in range(20):
+        g.command(f"/fill ~-3 ~-6 ~{i - 10} ~3 ~-6 ~{i - 10} minecraft:netherrack")
+        g.pg.wait_for_timeout(300)
+    s.stop()
+    P.leave(g)
+
+
 def t_dims(g):
     """What a picture costs in the Nether and in the End."""
     g.menu()
@@ -1156,4 +1196,4 @@ def t_tap(g):
     P.leave(g)
 
 
-TESTS = {"dims": t_dims, "stall": t_stall, "tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
+TESTS = {"same": t_same, "dims": t_dims, "stall": t_stall, "tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
