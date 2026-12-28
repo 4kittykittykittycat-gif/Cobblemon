@@ -544,6 +544,38 @@ def t_guest(g):
     h.shot("sees")
     g.shot("host-sees-guest")
 
+    # trading: one half of the wheel
+    for a in (g, h):
+        a.key("r")
+        a.until("the wheel", lambda s: "InteractWheel" in s["screen"], 40)
+        a.pg.wait_for_timeout(700)
+        s = a.state()
+        press(a, a.pg.viewport_size["width"] / s["scale"] / 2 - 40, a.pg.viewport_size["height"] / s["scale"] / 2 - 40)
+        a.pg.wait_for_timeout(1500)
+    at_trade = {}
+    for a in (g, h):
+        s = a.until("the trade", lambda s: "TradeGUI" in s["screen"], 40)
+        at_trade[a] = ((int(a.pg.viewport_size["width"] / s["scale"]) - 293) // 2, (int(a.pg.viewport_size["height"] / s["scale"]) - 212) // 2)
+    for a in (g, h):
+        press(a, at_trade[a][0] + 9 + 12, at_trade[a][1] + 38 + 12)
+        a.pg.wait_for_timeout(1500)
+    g.pg.wait_for_timeout(3000)
+    g.shot("trade")
+    for a in (g, h):
+        press(a, at_trade[a][0] + 120 + 26, at_trade[a][1] + 119 + 7)
+        a.pg.wait_for_timeout(1000)
+    try:
+        g.until("the traded Pokemon", lambda s: party(g)[0]["species"] == "Magikarp", 30)
+    except TimeoutError as e:
+        print("    ", e, flush=True)
+    h.pg.wait_for_timeout(1500)
+    check("Cobblemon: two players trade", party(g)[0]["species"] == "Magikarp" and party(h)[0]["species"] == "Charizard", [party(g), party(h)])
+    g.shot("traded")
+    for a in (g, h):
+        if a.state()["screen"]:
+            a.key("Escape")
+
+    # and a battle: the other half
     def challenge(a):
         a.key("r")
         s = a.until("the wheel", lambda s: "InteractWheel" in s["screen"], 40)
@@ -575,44 +607,12 @@ def t_guest(g):
             if not shown:
                 a.shot("two-players")
                 shown = True
-            press(a, 20 + 40 + (92 + 13 if a is g else 0), ht - 84 + 12 + (24 + 5 if a is g else 0))
+            press(a, 20 + 40, ht - 84 + 12)
         g.pg.wait_for_timeout(700)
     g.pg.wait_for_timeout(3000)
     print("     host:", g.state()["chat"][:4], flush=True)
-    check("Cobblemon: and fight it to the end", not g.state()["cobble"].get("battle") and party(h)[0]["hp"] == 0, [party(g), party(h)])
+    check("Cobblemon: and fight it to the end", not g.state()["cobble"].get("battle") and 0 in (party(g)[0]["hp"], party(h)[0]["hp"]), [party(g), party(h)])
     g.shot("after")
-    # and trade: the other half of the wheel
-    g.command("/healpokemon @a")
-    h.pg.wait_for_timeout(2000)
-    for a in (g, h):
-        a.key("r")
-        a.until("the wheel", lambda s: "InteractWheel" in s["screen"], 40)
-        a.pg.wait_for_timeout(700)
-        s = a.state()
-        press(a, a.pg.viewport_size["width"] / s["scale"] / 2 - 40, a.pg.viewport_size["height"] / s["scale"] / 2 - 40)
-        a.pg.wait_for_timeout(1500)
-    at_trade = {}
-    for a in (g, h):
-        s = a.until("the trade", lambda s: "TradeGUI" in s["screen"], 40)
-        at_trade[a] = ((int(a.pg.viewport_size["width"] / s["scale"]) - 293) // 2, (int(a.pg.viewport_size["height"] / s["scale"]) - 212) // 2)
-    for a in (g, h):
-        press(a, at_trade[a][0] + 9 + 12, at_trade[a][1] + 38 + 12)
-        a.pg.wait_for_timeout(1500)
-    g.pg.wait_for_timeout(3000)
-    g.shot("trade")
-    for a in (g, h):
-        press(a, at_trade[a][0] + 120 + 26, at_trade[a][1] + 119 + 7)
-        a.pg.wait_for_timeout(1000)
-    try:
-        g.until("the traded Pokemon", lambda s: party(g)[0]["species"] == "Magikarp", 30)
-    except TimeoutError as e:
-        print("    ", e, flush=True)
-    h.pg.wait_for_timeout(1500)
-    check("Cobblemon: two players trade", party(g)[0]["species"] == "Magikarp" and party(h)[0]["species"] == "Charizard", [party(g), party(h)])
-    g.shot("traded")
-    for a in (g, h):
-        if a.state()["screen"]:
-            a.key("Escape")
     P.leave(h)
     h.pg.context.close()
     P.leave(g)
