@@ -209,7 +209,39 @@ if len(sys.argv) > 2:
 			this.endVertex();
 		} else if (this.fastFormat) {
 			this.putFloat(0, v0);
-"""), ("\tvoid releaseRenderedBuffer() {", """	/** Four bytes, the lowest first, like every browser's graphics card wants them. */
+"""), ("\tvoid releaseRenderedBuffer() {", """	/** The four corners of a particle: around x y z, a to the side and b up. False: not that kind of picture, do it the long way. */
+	public boolean particle(float x, float y, float z, float ax, float ay, float az, float bx, float by, float bz, float u0, float u1, float v0, float v1, int rgba, int light) {
+		if (this.format != DefaultVertexFormat.PARTICLE || this.mode != VertexFormat.Mode.QUADS || this.defaultColorSet || this.elementIndex != 0) {
+			return false;
+		}
+		this.corner(x - ax - bx, y - ay - by, z - az - bz, u1, v1, rgba, light);
+		this.corner(x - ax + bx, y - ay + by, z - az + bz, u1, v0, rgba, light);
+		this.corner(x + ax + bx, y + ay + by, z + az + bz, u0, v0, rgba, light);
+		this.corner(x + ax - bx, y + ay - by, z + az - bz, u0, v1, rgba, light);
+		return true;
+	}
+
+	private void corner(float x, float y, float z, float u, float v, int rgba, int light) {
+		byte[] a = this.buffer.array();
+		int p = this.nextElementByte + this.buffer.arrayOffset();
+		p = floats(a, p, x);
+		p = floats(a, p, y);
+		p = floats(a, p, z);
+		p = floats(a, p, u);
+		p = floats(a, p, v);
+		a[p] = (byte)rgba;
+		a[p + 1] = (byte)(rgba >> 8);
+		a[p + 2] = (byte)(rgba >> 16);
+		a[p + 3] = (byte)(rgba >> 24);
+		a[p + 4] = (byte)light;
+		a[p + 5] = (byte)(light >> 8);
+		a[p + 6] = (byte)(light >> 16);
+		a[p + 7] = (byte)(light >> 24);
+		this.nextElementByte += 28;
+		this.endVertex();
+	}
+
+	/** Four bytes, the lowest first, like every browser's graphics card wants them. */
 	private static int floats(byte[] a, int p, float v) {
 		int i = Float.floatToRawIntBits(v);
 		a[p] = (byte)i;
@@ -220,6 +252,42 @@ if len(sys.argv) > 2:
 	}
 
 	void releaseRenderedBuffer() {"""))
+    # particles, hundreds in a forest or in rain: none behind the player's back, no objects, and the light once a tick
+    edit("net/minecraft/client/particle/SingleQuadParticle.java", ("""		Quaternionf v7;
+		if (this.roll""", """		Vector3f look = v1.getLookVector();
+		float half = this.getQuadSize(v2);
+		if (v4 * look.x + v5 * look.y + v6 * look.z < -1.0F - 2.0F * Math.abs(half)) {
+			return;
+		}
+		if (v0 instanceof com.mojang.blaze3d.vertex.BufferBuilder b) {
+			Vector3f side = v1.getLeftVector(), up = v1.getUpVector();
+			float c = half, s = 0.0F;
+			if (this.roll != 0.0F) {
+				float r = Mth.lerp(v2, this.oRoll, this.roll);
+				c = half * (float)Math.cos(r);
+				s = half * (float)Math.sin(r);
+			}
+			int rgba = (int)(this.rCol * 255.0F) & 255 | ((int)(this.gCol * 255.0F) & 255) << 8 | ((int)(this.bCol * 255.0F) & 255) << 16 | (int)(this.alpha * 255.0F) << 24;
+			if (b.particle(v4, v5, v6, side.x * c + up.x * s, side.y * c + up.y * s, side.z * c + up.z * s, up.x * c - side.x * s, up.y * c - side.y * s, up.z * c - side.z * s,
+				this.getU0(), this.getU1(), this.getV0(), this.getV1(), rgba, this.getLightColor(v2))) {
+				return;
+			}
+		}
+		Quaternionf v7;
+		if (this.roll"""))
+    edit("net/minecraft/client/particle/Particle.java", ("""		BlockPos v1 = BlockPos.containing(this.x, this.y, this.z);
+		return this.level.hasChunkAt(v1) ? LevelRenderer.getLightColor(this.level, v1) : 0;
+""", """		long now = this.level.getGameTime();
+		if (this.lightOf != now) {
+			this.lightOf = now;
+			BlockPos v1 = BlockPos.containing(this.x, this.y, this.z);
+			this.light = this.level.hasChunkAt(v1) ? LevelRenderer.getLightColor(this.level, v1) : 0;
+		}
+		return this.light;
+"""), ("	protected int getLightColor(float v0) {", """	private long lightOf = Long.MIN_VALUE;
+	private int light;
+
+	protected int getLightColor(float v0) {"""))
     # a full piece of land took up to 60 ms in one go, and the picture waited for it. It stops in the middle now
     edit("net/minecraft/client/renderer/chunk/ChunkRenderDispatcher.java", ("""					for (BlockPos vww14 : BlockPos.betweenClosed(vww6, vww7)) {
 """, """					int blocks = 0;
