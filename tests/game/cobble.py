@@ -733,7 +733,7 @@ def t_moves(g):
     kinds = (("blastoise", "snorlax"), ("venusaur", "steelix"), ("gengar", "alakazam"), ("lucario", "blissey"), ("garchomp", "metagross"), ("gardevoir", "umbreon"), ("pikachu", "golem"), ("froslass", "dragonite"))
     n = 0
     for mine, wild in kinds:
-        g.command("/clearparty")
+        g.command("/clearparty @s")
         g.command(f"/givepokemon {mine} level=60")
         g.until(mine, lambda s: any(p and p["species"].lower() == mine for p in s["cobble"].get("party", [])), 30)
         fight_wild(g, wild, 55)
