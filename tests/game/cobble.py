@@ -1063,6 +1063,7 @@ def t_tap(g):
     g.until("the Pokemon in the party", lambda s: any(s["cobble"].get("party", [])), 30)
     good = 0
     for n in range(5):
+        g.command("/healpokemon")  # the /kill below also hits the one that is out
         if not meet(g, "caterpie", 3):
             continue
         tap()
