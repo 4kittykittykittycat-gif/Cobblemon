@@ -709,7 +709,7 @@ def t_mods(g):
                     if any("cobblemon" in str(t["item"]) or True for t in s["slots"][:1]):
                         g.shot(f"tab-{page}-{i}")
         s = g.state()
-        arrows = [w for w in s["widgets"] if "ItemGroupButton" in w["type"]]
+        arrows = [w for w in s["widgets"] if "ItemGroupButton" in w["type"] and w["text"] == ">"]
         print("     arrows:", arrows, flush=True)
         if arrows:
             press(g, arrows[-1]["x"] + arrows[-1]["w"] / 2, arrows[-1]["y"] + arrows[-1]["h"] / 2)
