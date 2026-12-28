@@ -19,6 +19,13 @@ def edit(f, *pairs):
     p.write_text(s)
 
 
+def between(f, a, b):
+    """The game's own lines from a up to b, for moving them somewhere else."""
+    p = D / f if (D / f).exists() else Path(sys.argv[3]) / f
+    s = p.read_text()
+    return s[s.index(a):s.index(b, s.index(a))]
+
+
 if len(sys.argv) > 2:
     # Fabric starts the mods here, before the game reads its options and its files
     # what our tests can see
@@ -318,6 +325,15 @@ if len(sys.argv) > 2:
 
 	public void resetPosition() {
 """))
+    # a whole piece of raw land took 20 to 100 ms in one go, and the world couldn't move meanwhile. It is made in 16 steps
+    path = "net/minecraft/world/level/levelgen/NoiseBasedChunkGenerator.java"
+    inner = between(path, "				int v20 = v3.getSectionsCount() - 1;", "			}\n\n			v6.swapSlices();")
+    edit(path, (inner, """				this.fillColumn(v3, v4, v5, v6, v7, v8, v10, v11, v12, v13, v14, v15, v18, v19);
+				net.lax1dude.eaglercraft.v1_8.minecraft.GreenExecutor.breathe();
+"""), ("""	private ChunkAccess doFill(""", """	private void fillColumn(ChunkAccess v3, int v4, int v5, NoiseChunk v6, Heightmap v7, Heightmap v8, int v10, int v11, Aquifer v12, BlockPos.MutableBlockPos v13, int v14, int v15, int v18, int v19) {
+""" + inner + """	}
+
+	private ChunkAccess doFill("""))
     # making land: these run for every block, and made an object for each walk through a list
     edit("net/minecraft/world/level/levelgen/SurfaceRules.java", ("""			for (SurfaceRules.SurfaceRule vw3 : this.rules) {
 				BlockState vw4 = vw3""", """			List<SurfaceRules.SurfaceRule> all = this.rules;
