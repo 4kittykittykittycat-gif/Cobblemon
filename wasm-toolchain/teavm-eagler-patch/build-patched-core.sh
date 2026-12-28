@@ -24,6 +24,8 @@
 #   9. DependencyGraphBuilder: every catch block can get the errors that no line of code throws.
 #  10. ClassInitElimination (only used by FULL): calling a method of an interface no longer counts as "the interface is
 #      initialized". Its constants were null when the first use of one came after such a call in the same method (B-612).
+#  11. TagRegistry, WasmGCSupertypeFunctionGenerator: "is this a Function?" compared a class with every range of classes that
+#      are, one after another: hundreds of lambdas. Now they get numbers next to each other, and the rest is searched from the middle.
 #   4. SuperClassFilter.tryExtract                         -- intersect fully known
 #      cached types before domain scans; preserve unknown/no-reduction fallbacks.
 #      SuperArrayFilter keeps its previous item-class fallback because its input
@@ -95,7 +97,9 @@ javac --release 11 -nowarn -cp "$CP" -d "$HERE/classes" \
   "$HERE/src/GlobalValueNumbering.java" \
   "$HERE/src/WasmGCDependencies.java" \
   "$HERE/src/DependencyGraphBuilder.java" \
-  "$HERE/src/ClassInitElimination.java"
+  "$HERE/src/ClassInitElimination.java" \
+  "$HERE/src/TagRegistry.java" \
+  "$HERE/src/WasmGCSupertypeFunctionGenerator.java"
 
 echo "[patch] compiled classes:"
 find "$HERE/classes" -name '*.class' | sed "s#$HERE/classes/##" | sort
