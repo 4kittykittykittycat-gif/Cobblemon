@@ -1069,6 +1069,21 @@ def t_biomes(g):
     P.leave(g)
 
 
+def t_note(g):
+    """The note about the graphics card: this computer has none, so it has to come."""
+    for i in range(60):
+        try:
+            s = g.state(5)
+        except Exception:
+            s = {}
+        if s.get("screen") == "TitleScreen":
+            break
+        g.pg.wait_for_timeout(500)
+    for i in range(6):
+        g.shot(f"title-{i}")
+        g.pg.wait_for_timeout(700)
+
+
 def t_dust(g):
     """Particles, each kind in its own place, and what hundreds of them cost."""
     g.menu()
@@ -1270,4 +1285,4 @@ def t_tap(g):
     P.leave(g)
 
 
-TESTS = {"biomes": t_biomes, "dust": t_dust, "same": t_same, "dims": t_dims, "stall": t_stall, "tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
+TESTS = {"note": t_note, "biomes": t_biomes, "dust": t_dust, "same": t_same, "dims": t_dims, "stall": t_stall, "tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}

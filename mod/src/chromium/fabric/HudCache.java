@@ -32,13 +32,14 @@ public final class HudCache {
 	}
 
 	public static void toasts(ToastComponent t, GuiGraphics g) {
+		SlowGraphics.tell(Minecraft.getInstance());
 		if (t.nothingToShow()) {
 			TOASTS.drawn = 0L;
 			t.render(g); // it still has to know the time
 			return;
 		}
 		int w = g.guiWidth();
-		TOASTS.draw(g, Math.max(0, w - 170), 0, w, Math.min(g.guiHeight(), 164), 800.0F, t.moving(), () -> t.render(g));
+		TOASTS.draw(g, Math.max(0, w - 260), 0, w, Math.min(g.guiHeight(), 164), 800.0F, t.moving(), () -> t.render(g));
 	}
 
 	public static void party(GuiGraphics g, Runnable draw) {

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlUtil;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 
 /** Some browsers draw without the graphics card, often on Linux, and then any computer is slow. The game says so once, with what to do. */
@@ -14,7 +15,7 @@ public final class SlowGraphics {
 	}
 
 	public static void tell(Minecraft mc) {
-		if (told) {
+		if (told || mc.getOverlay() != null || !(mc.screen instanceof TitleScreen)) { // not before there are letters
 			return;
 		}
 		told = true;
