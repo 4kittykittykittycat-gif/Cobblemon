@@ -221,7 +221,27 @@ if len(sys.argv) > 2:
 
 	void releaseRenderedBuffer() {"""))
     # the height of a world never changes, and it is asked for with every block
+    # a berry bush at the edge of the land asks its neighbours every tick. "Has a chunk" is also true for one that is still being made,
+    # and then the whole world waited for it, for seconds
     edit("net/minecraft/world/level/Level.java",
+        ("""			if (this.hasChunkAt(v3)) {
+				BlockState v4 = this.getBlockState(v3);
+				if (v4.is(Blocks.COMPARATOR)) {""", """			if (this.isReady(v3)) {
+				BlockState v4 = this.getBlockState(v3);
+				if (v4.is(Blocks.COMPARATOR)) {"""),
+        ("""					v3 = v3.relative(v2);
+					v4 = this.getBlockState(v3);
+					if (v4.is(Blocks.COMPARATOR)) {""", """					v3 = v3.relative(v2);
+					if (!this.isReady(v3)) {
+						continue;
+					}
+					v4 = this.getBlockState(v3);
+					if (v4.is(Blocks.COMPARATOR)) {"""),
+        ("\tpublic void updateNeighbourForOutputSignal(BlockPos v0, Block v1) {", """	private boolean isReady(BlockPos p) {
+		return this.getChunkSource() instanceof net.minecraft.server.level.ServerChunkCache s ? s.getChunkNow(p.getX() >> 4, p.getZ() >> 4) != null : this.hasChunkAt(p);
+	}
+
+	public void updateNeighbourForOutputSignal(BlockPos v0, Block v1) {"""),
         ("\t\tthis.dimensionTypeRegistration = v3;\n", "\t\tthis.dimensionTypeRegistration = v3;\n\t\tthis.lowest = v3.value().minY();\n\t\tthis.high = v3.value().height();\n"),
         ("\t@Override\n\tpublic DimensionType dimensionType() {", """	private final int lowest, high;
 
