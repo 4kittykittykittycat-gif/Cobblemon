@@ -1,5 +1,10 @@
 package chromium.fabric;
 
+import com.cobblemon.mod.common.client.gui.PartyOverlay;
+import java.util.HashMap;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -37,5 +42,30 @@ public final class CobbleFast {
 			}
 		}
 		return true;
+	}
+
+	private static final HashMap<ResourceLocation, Boolean> FILES = new HashMap<>();
+
+	/** For every Pokemon in every picture, and each time through 40 mods' lists of files. */
+	public static boolean exists(ResourceLocation file) {
+		Boolean b = FILES.get(file);
+		if (b == null) {
+			b = Minecraft.getInstance().getResourceManager().getResource(file).isPresent();
+			FILES.put(file, b);
+		}
+		return b;
+	}
+
+	public static void reloaded() {
+		FILES.clear();
+	}
+
+	public static void party(PartyOverlay overlay, GuiGraphics g, float delta) {
+		Minecraft mc = Minecraft.getInstance();
+		if (mc.screen != null || mc.options.renderDebug) { // it knows itself whether it is to be seen then
+			overlay.render(g, delta);
+			return;
+		}
+		HudCache.party(g, () -> overlay.render(g, delta));
 	}
 }

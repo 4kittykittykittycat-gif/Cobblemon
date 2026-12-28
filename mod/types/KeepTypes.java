@@ -136,6 +136,13 @@ public class KeepTypes {
 			m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "chromium/fabric/CobbleFast", "isLookingAt", m.desc)); m.instructions.add(new InsnNode(Opcodes.IRETURN));
 			m.maxStack = 4; System.out.println("KeepTypes: isLookingAt is quick"); return 1;
 		}
+		if (c.name.equals("com/cobblemon/mod/common/client/CobblemonClient") && m.name.equals("beforeChatRender")) for (AbstractInsnNode i : m.instructions)
+			if (i instanceof MethodInsnNode s && s.owner.endsWith("/PartyOverlay") && s.name.equals("render")) { s.setOpcode(Opcodes.INVOKESTATIC); s.desc = "(L" + s.owner + ";" + s.desc.substring(1); s.owner = "chromium/fabric/CobbleFast"; s.name = "party"; n++; System.out.println("KeepTypes: the party is drawn to the side"); }
+		if (c.name.equals("com/cobblemon/mod/common/client/util/ClientDistributionUtilsKt") && m.name.equals("exists")) {
+			m.instructions.clear(); m.tryCatchBlocks.clear(); m.localVariables = null; m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+			m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "chromium/fabric/CobbleFast", "exists", m.desc)); m.instructions.add(new InsnNode(Opcodes.IRETURN)); m.maxStack = 1; System.out.println("KeepTypes: files are looked for once"); return 1;
+		}
+		if (c.name.equals("com/cobblemon/mod/common/client/CobblemonClient") && m.name.equals("reloadCodedAssets")) { m.instructions.insert(new MethodInsnNode(Opcodes.INVOKESTATIC, "chromium/fabric/CobbleFast", "reloaded", "()V")); n++; }
 		// small things of Java that TeaVM doesn't have
 		for (AbstractInsnNode i : m.instructions) {
 			if (i instanceof TypeInsnNode t && t.desc.equals("java/security/InvalidParameterException")) { t.desc = "java/lang/IllegalArgumentException"; n++; }
