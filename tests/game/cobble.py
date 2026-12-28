@@ -981,6 +981,44 @@ def t_lag(g):
     P.leave(g)
 
 
+class WorldTime:
+    """What the world's thread does: asks Chrome directly (CDP=1), because Playwright can't talk to a worker."""
+
+    def __init__(self, name):
+        import json, urllib.request
+        from websockets.sync.client import connect
+        self.json, self.name, self.n = json, name, 0
+        self.ws = connect(json.load(urllib.request.urlopen("http://127.0.0.1:9333/json/version"))["webSocketDebuggerUrl"], max_size=None)
+        page = next(t for t in self.ask("Target.getTargets")["targetInfos"] if t["type"] == "page")
+        self.workers = []
+        s = self.ask("Target.attachToTarget", {"targetId": page["targetId"], "flatten": True})["sessionId"]
+        self.ask("Target.setAutoAttach", {"autoAttach": True, "waitForDebuggerOnStart": False, "flatten": True}, s)
+        self.ask("Runtime.evaluate", {"expression": "1"}, s)
+        for w in self.workers:
+            self.ask("Profiler.enable", {}, w)
+            self.ask("Profiler.setSamplingInterval", {"interval": 1000}, w)
+            self.ask("Profiler.start", {}, w)
+        self.at = time.time()
+
+    def ask(self, method, params={}, session=None):
+        self.n += 1
+        me = self.n
+        self.ws.send(self.json.dumps({"id": me, "method": method, "params": params, **({"sessionId": session} if session else {})}))
+        while True:
+            m = self.json.loads(self.ws.recv(timeout=120))
+            if m.get("method") == "Target.attachedToTarget" and m["params"]["targetInfo"]["type"] == "worker":
+                self.workers.append(m["params"]["sessionId"])
+            if m.get("id") == me:
+                return m.get("result", {})
+
+    def stop(self):
+        for i, w in enumerate(self.workers):
+            p = self.ask("Profiler.stop", {}, w).get("profile")
+            if p and p.get("samples"):
+                P.Profile.write(p, f"{self.name}, worker {i}", self.at)
+        self.ws.close()
+
+
 def t_zoo(g):
     """What Pokemon cost: a floor without any, then with 30 of them in sight."""
     g.menu()
@@ -997,6 +1035,10 @@ def t_zoo(g):
     print("     in sight:", len(g.state()["cobble"]["world"]), flush=True)
     g.shot("before")
     g.pg.wait_for_timeout(8000)
+    if __import__("os").environ.get("CDP"):
+        w = WorldTime("the world with 25 Pokemon")
+        g.pg.wait_for_timeout(30000)
+        w.stop()
     s = Spikes(g, "25 Pokemon in sight")
     g.pg.wait_for_timeout(30000)
     s.stop()

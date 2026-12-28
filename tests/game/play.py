@@ -1747,7 +1747,7 @@ def main():
             print("---- " + name, flush=True)
             LOG.write(f"==== test {name}\n")
             b = p.firefox.launch(headless=False, firefox_user_prefs={"webgl.force-enabled": True, "webgl.disabled": False}) if os.environ.get("BROWSER") == "firefox" else p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"),
-                                  args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-precise-memory-info"])
+                                  args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-precise-memory-info", *(["--remote-debugging-port=9333", "--remote-allow-origins=*"] if os.environ.get("CDP") else [])])
             ctx = b.new_context(viewport={"width": W, "height": H})
             # tests never touch the live hub, the account server or anything else outside
             outside = set()
