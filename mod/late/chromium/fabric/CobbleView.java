@@ -34,8 +34,10 @@ public final class CobbleView {
 		b.append(",\"species\":").append(com.cobblemon.mod.common.api.pokemon.PokemonSpecies.INSTANCE.getSpecies().size());
 		int pc = 0;
 		for (ClientPC c : CobblemonClient.INSTANCE.getStorage().getPcStores().values()) {
-			for (Pokemon p : c) {
-				pc += p == null ? 0 : 1;
+			for (var box : c.getBoxes()) {
+				for (Pokemon p : box.getSlots()) {
+					pc += p == null ? 0 : 1;
+				}
 			}
 		}
 		b.append(",\"pc\":").append(pc).append(",\"world\":[");
