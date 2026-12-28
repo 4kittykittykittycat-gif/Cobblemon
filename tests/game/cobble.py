@@ -594,7 +594,7 @@ def t_guest(g):
     at_trade = {}
     for a in (g, h):
         s = a.until("the trade", lambda s: "TradeGUI" in s["screen"], 40)
-        at_trade[a] = ((int(a.pg.viewport_size["width"] / s["scale"]) - 293) // 2, (int(a.pg.viewport_size["height"] / s["scale"]) - 142) // 2)
+        at_trade[a] = ((int(a.pg.viewport_size["width"] / s["scale"]) - 293) // 2, (int(a.pg.viewport_size["height"] / s["scale"]) - 212) // 2)
     for a in (g, h):
         press(a, at_trade[a][0] + 9 + 12, at_trade[a][1] + 38 + 12)
         a.pg.wait_for_timeout(1500)
