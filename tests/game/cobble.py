@@ -883,4 +883,102 @@ def t_fossil(g):
     P.leave(g)
 
 
-TESTS = {"fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
+FRAMES = """(() => { if (window.__frames) return; window.__frames = []; let last = performance.now();
+    const f = () => { const n = performance.now(); window.__frames.push([last, n - last]); last = n; requestAnimationFrame(f); }; requestAnimationFrame(f); })()"""
+
+
+class Spikes:
+    """Which code makes the long pictures: a profile of the page, cut at every picture that took too long."""
+
+    def __init__(self, g, name, limit=90):
+        self.g, self.name, self.limit = g, name, limit
+        g.pg.evaluate(FRAMES)
+        self.cdp = g.ctx.new_cdp_session(g.pg)
+        self.cdp.send("Profiler.enable")
+        self.cdp.send("Profiler.setSamplingInterval", {"interval": 500})
+        g.pg.evaluate("window.__frames.length = 0")
+        self.cdp.send("Profiler.start")
+        self.t0 = g.pg.evaluate("performance.now()")
+
+    def stop(self):
+        p = self.cdp.send("Profiler.stop")["profile"]
+        frames = self.g.pg.evaluate("window.__frames")
+        nodes = {n["id"]: n for n in p["nodes"]}
+        parent = {c: n["id"] for n in p["nodes"] for c in n.get("children", ())}
+        # the profile's clock: where evaluate(performance.now) sits in it is close to its start
+        t, at = 0, []
+        for n, d in zip(p["samples"], p["timeDeltas"]):
+            t += d / 1000
+            at.append((t, d / 1000, n))
+        times = sorted(d for _, d in frames)
+        long = [f for f in frames if f[1] > self.limit]
+        middle = times[len(times) // 2] if times else 0
+        head = f"{self.name}: {len(frames)} pictures, middle {middle:.0f} ms, 1 in 100 over {times[int(len(times) * .99)] if times else 0:.0f} ms, longest {times[-1] if times else 0:.0f} ms, {len(long)} over {self.limit} ms"
+        print("     " + head, flush=True)
+        out = open(P.OUT / "spikes.txt", "a")
+        out.write("==== " + head + "\n")
+
+        def tell(parts, title):
+            own, whole = {}, {}
+            for d, n in parts:
+                name = nodes[n]["callFrame"]["functionName"] or "(js)"
+                own[name] = own.get(name, 0) + d
+                seen = set()
+                while n is not None:
+                    m = nodes[n]["callFrame"]["functionName"]
+                    if m and m not in seen:
+                        seen.add(m)
+                        whole[m] = whole.get(m, 0) + d
+                    n = parent.get(n)
+            out.write(f"-- {title}\n")
+            for what, d in (("itself", own), ("with what it calls", whole)):
+                out.write(f"   {what}\n")
+                for n, ms in sorted(d.items(), key=lambda x: -x[1])[:22 if what == "itself" else 60]:
+                    out.write(f"   {ms:8.0f} ms  {n[:150]}\n")
+
+        base = self.t0
+        inside = []
+        for f0, d in sorted(long, key=lambda f: -f[1])[:12]:
+            part = [(d2, n) for t2, d2, n in at if f0 - base <= t2 <= f0 - base + d]
+            tell(part, f"one picture of {d:.0f} ms, {(f0 - base) / 1000:.1f} s in")
+        for f0, d in long:
+            inside += [(d2, n) for t2, d2, n in at if f0 - base <= t2 <= f0 - base + d]
+        tell(inside, f"all {len(long)} long pictures together")
+        tell([(d, n) for _, d, n in at], "everything")
+        out.close()
+
+
+def t_lag(g):
+    """Where the short stops come from: standing, flying over new land, and new kinds of Pokemon."""
+    g.menu()
+    P.new_world(g, "Lag")
+    g.command("/time set 2000")
+    g.pg.wait_for_timeout(30000)
+    s = Spikes(g, "standing in a new world, 30 s")
+    g.pg.wait_for_timeout(30000)
+    s.stop()
+    g.command("/tp @s ~ 130 ~ 0 20")
+    for _ in range(2):
+        g.key(" ", 60)
+    s = Spikes(g, "flying over new land, 60 s")
+    g.pg.keyboard.down("w")
+    g.pg.wait_for_timeout(60000)
+    g.pg.keyboard.up("w")
+    s.stop()
+    g.shot("flown")
+    g.pg.wait_for_timeout(15000)
+    s = Spikes(g, "12 new kinds of Pokemon")
+    for mon in ("pikachu", "charizard", "blastoise", "gyarados", "snorlax", "lucario", "gardevoir", "garchomp", "eevee", "onix", "steelix", "gengar"):
+        g.command(f"/pokespawn {mon} level=20")
+        g.pg.wait_for_timeout(1500)
+    s.stop()
+    g.shot("zoo")
+    s = Spikes(g, "the same Pokemon again")
+    for mon in ("pikachu", "charizard", "blastoise", "gyarados"):
+        g.command(f"/pokespawn {mon} level=20")
+        g.pg.wait_for_timeout(1500)
+    s.stop()
+    P.leave(g)
+
+
+TESTS = {"lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
