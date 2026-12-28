@@ -112,6 +112,24 @@ def t_starter(g):
     P.leave(g)
 
 
+TAP = """(() => { const c = self.CobblemonShowdown; if (!c) return false; if (self.__sd) return true; self.__sd = [];
+    for (const n of ['start', 'send']) { const f = c[n]; c[n] = (id, m) => { const r = f(id, m); self.__sd.push('> ' + m, ...JSON.parse(r)); return r; }; } return true; })()"""
+
+
+def tap(g):
+    """Writes down what the game and Showdown say to each other."""
+    return any(w.evaluate(TAP) for w in g.pg.workers)
+
+
+def said(g):
+    out = []
+    for w in g.pg.workers:
+        out += w.evaluate("(() => { const l = self.__sd || []; if (self.__sd) self.__sd = []; return l; })()")
+    with open(P.OUT / "showdown.txt", "a") as f:
+        f.write("\n".join(out) + "\n==========\n")
+    return out
+
+
 def fight(g, wait=240):
     """Chooses the first move until the battle is over. Returns how many turns."""
     turns, end, shown = 0, time.time() + wait, False
@@ -133,7 +151,7 @@ def fight(g, wait=240):
             if not shown:
                 g.shot("battle-moves")
                 shown = True
-            press(g, 20 + 40, h - 84 + 12)
+            press(g, 20 + 92 + 13 + 40, h - 84 + 24 + 5 + 12)  # the fourth move
             turns += 1
         g.pg.wait_for_timeout(700)
     raise TimeoutError("the battle doesn't end: " + str(g.state()["cobble"]["battle"]))
@@ -161,9 +179,10 @@ def t_battle(g):
     floor(g, "Battle")
     g.command("/givepokemon charizard level=50")
     g.until("the Pokemon in the party", lambda s: any(s["cobble"].get("party", [])), 30)
+    print("     listening to Showdown:", tap(g), flush=True)
     before = party(g)[0]
     print("     mine:", before, flush=True)
-    check("Cobblemon: a wild Pokemon stands in front", meet(g, "rattata", 40))
+    check("Cobblemon: a wild Pokemon stands in front", meet(g, "rattata", 30))
     g.shot("wild")
     g.key("r")
     s = g.until("a battle", lambda s: s["cobble"].get("battle"), 40)
@@ -173,6 +192,8 @@ def t_battle(g):
     turns = fight(g)
     g.pg.wait_for_timeout(3000)
     after = party(g)[0]
+    talk = said(g)
+    print("     lines from Showdown:", len(talk), flush=True)
     g.shot("won")
     print("     chat:", g.state()["chat"][:12], flush=True)
     check("Cobblemon: a battle is fought to the end", turns > 0, f"{turns} turns")
