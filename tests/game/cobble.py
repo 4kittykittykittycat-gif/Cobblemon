@@ -677,7 +677,10 @@ def t_mods(g):
                     if any("cobblemon" in str(t["item"]) or True for t in s["slots"][:1]):
                         g.shot(f"tab-{page}-{i}")
         s = g.state()
-        press(g, s["left"] + 195 - 16, s["top"] - 34)
+        arrows = [w for w in s["widgets"] if "ItemGroupButton" in w["type"]]
+        print("     arrows:", arrows, flush=True)
+        if arrows:
+            press(g, arrows[-1]["x"] + arrows[-1]["w"] / 2, arrows[-1]["y"] + arrows[-1]["h"] / 2)
     print("     tabs:", [f[0] for f in seen], flush=True)
     check("Cobblemon: its item tabs open", len(seen) > 12, len(seen))
     g.key("Escape")
