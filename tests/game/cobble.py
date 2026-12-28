@@ -432,7 +432,7 @@ def t_grow(g):
     use(g)
     g.pg.wait_for_timeout(2000)
     has = lambda what: [i for i in g.state()["world"]["items"] if what in i]
-    a = ask(g, "/execute as @e[type=item] run data get entity @s Item.id", r"oran_berry")  # they lie on the floor
+    a = has("oran_berry") or ask(g, "/execute as @e[type=item] run data get entity @s Item.id", r"oran_berry")  # in his bag, or still on the floor
     check("Cobblemon: berries are picked", a, a)
     g.command("/setblock 102 201 98 cobblemon:red_apricorn[age=3,facing=south]")
     g.command("/tp @s 102.5 200 96.5 0 0")

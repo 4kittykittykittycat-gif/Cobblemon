@@ -152,6 +152,12 @@ public class KeepTypes {
 			m.instructions.clear(); m.tryCatchBlocks.clear(); m.localVariables = null; m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
 			m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "chromium/fabric/CobbleFast", "exists", m.desc)); m.instructions.add(new InsnNode(Opcodes.IRETURN)); m.maxStack = 1; System.out.println("KeepTypes: files are looked for once"); return 1;
 		}
+		// files that an older version of ours wrote may have the end of an even older text behind them
+		if (c.name.matches("com/cobblemon/mod/common/(Cobblemon|api/storage/player/adapter/JsonPlayerData|api/spawning/preset/BestSpawnerConfig.*)")) for (AbstractInsnNode i : m.instructions) {
+			if (i instanceof MethodInsnNode s && s.owner.equals("com/google/gson/Gson") && s.name.equals("fromJson") && s.desc.startsWith("(Ljava/io/Reader;")) {
+				s.setOpcode(Opcodes.INVOKESTATIC); s.owner = "chromium/fabric/CobbleFast"; s.name = "json"; s.desc = "(Lcom/google/gson/Gson;Ljava/io/Reader;Ljava/lang/reflect/Type;)Ljava/lang/Object;"; n++; System.out.println("KeepTypes: reads old files in " + c.name);
+			}
+		}
 		if (c.name.equals("com/cobblemon/mod/common/client/CobblemonClient") && m.name.equals("reloadCodedAssets")) { m.instructions.insert(new MethodInsnNode(Opcodes.INVOKESTATIC, "chromium/fabric/CobbleFast", "reloaded", "()V")); n++; }
 		if (c.name.endsWith("/bedrock/animation/BedrockKeyFrameBoneValue") && m.name.equals("resolve")) {
 			m.instructions.clear(); m.tryCatchBlocks.clear(); m.localVariables = null; m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); m.instructions.add(new VarInsnNode(Opcodes.DLOAD, 1)); m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));

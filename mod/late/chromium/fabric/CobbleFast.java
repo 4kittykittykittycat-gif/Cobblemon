@@ -51,6 +51,11 @@ public final class CobbleFast {
 		return true;
 	}
 
+	/** Like Gson, but what comes after the end of the first text doesn't matter. */
+	public static Object json(com.google.gson.Gson gson, java.io.Reader file, java.lang.reflect.Type type) {
+		return gson.fromJson(new com.google.gson.stream.JsonReader(file), type);
+	}
+
 	private static final HashMap<ResourceLocation, Boolean> FILES = new HashMap<>();
 
 	/** For every Pokemon in every picture, and each time through 40 mods' lists of files. */

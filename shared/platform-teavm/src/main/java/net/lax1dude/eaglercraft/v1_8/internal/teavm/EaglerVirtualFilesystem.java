@@ -293,7 +293,14 @@ class EaglerVirtualFile implements VirtualFile {
 		if (existing == null && !writable) {
 			return null;
 		}
-		return new EaglerVirtualFileAccessor(vfs, storeKey, existing, append);
+		// Writing a file again starts with an empty one, like everywhere. The rest of a longer old text stayed behind the new one
+		// before, and then settings and the players' data couldn't be read any more.
+		final boolean again = writable && !readable && !append && existing != null && existing.length > 0;
+		final EaglerVirtualFileAccessor a = new EaglerVirtualFileAccessor(vfs, storeKey, again ? new byte[0] : existing, append);
+		if (again) {
+			a.changed();
+		}
+		return a;
 	}
 
 	@Override
@@ -442,6 +449,11 @@ class EaglerVirtualFileAccessor implements VirtualFileAccessor {
 		if (existing == null) {
 			this.dirty = true; // brand-new file: persist even if nothing is written
 		}
+	}
+
+	/** Has to be stored even if nothing is written. */
+	void changed() {
+		this.dirty = true;
 	}
 
 	private void ensureCapacity(final int cap) {
