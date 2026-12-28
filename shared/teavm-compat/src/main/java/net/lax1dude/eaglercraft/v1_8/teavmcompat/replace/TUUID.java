@@ -19,6 +19,7 @@ public final class TUUID implements Comparable<TUUID> {
 	private final long leastSigBits;
 
 	private static Random random;
+	private static Random second;
 
 	public TUUID(long mostSigBits, long leastSigBits) {
 		this.mostSigBits = mostSigBits;
@@ -41,12 +42,12 @@ public final class TUUID implements Comparable<TUUID> {
 	public static TUUID randomUUID() {
 		if (random == null) {
 			random = new Random();
+			second = new Random();
 		}
-		byte[] data = new byte[16];
-		random.nextBytes(data);
-		data[6] = (byte) ((data[6] & 0x0F) | 0x40); // version 4
-		data[8] = (byte) ((data[8] & 0x3F) | 0x80); // IETF variant
-		return new TUUID(data);
+		// not nextBytes: TeaVM's writes every number twice, and ids came out like 1c1c1c1c-b7b7
+		long a = (long) random.nextInt() << 32 | random.nextInt() & 0xFFFFFFFFL;
+		long b = (long) second.nextInt() << 32 | second.nextInt() & 0xFFFFFFFFL;
+		return new TUUID(a & ~0xF000L | 0x4000L, b & 0x3FFFFFFFFFFFFFFFL | 0x8000000000000000L); // version 4, IETF variant
 	}
 
 	public static TUUID nameUUIDFromBytes(byte[] name) {
