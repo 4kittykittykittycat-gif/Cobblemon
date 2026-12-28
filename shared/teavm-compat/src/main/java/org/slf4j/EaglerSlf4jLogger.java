@@ -134,9 +134,9 @@ final class EaglerSlf4jLogger implements Logger {
 		dispatch(Level.TRACE, msg, t);
 	}
 
-	@Override
+	public static boolean on;
 	public boolean isDebugEnabled() {
-		return true;
+		return on;
 	}
 
 	@Override
