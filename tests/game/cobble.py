@@ -1075,6 +1075,32 @@ def t_biomes(g):
     P.leave(g)
 
 
+def t_upgrade(g):
+    """A world of the last version opened with this one: LINK is a link to the page, NEXT the file it leads to afterwards."""
+    import os
+    g.menu()
+    P.new_world(g, "Older")
+    g.command("/givepokemon pikachu level=20")
+    g.until("the Pokemon in the party", lambda s: any(s["cobble"].get("party", [])), 30)
+    P.leave(g)
+    P.open_world(g, "Older")
+    g.pg.wait_for_timeout(4000)
+    g.command("/givepokemon eevee level=15")
+    g.until("two in the party", lambda s: len(party(g)) == 2, 30)
+    before = sorted((p["species"], p["level"]) for p in party(g))
+    P.leave(g)
+    os.unlink(os.environ["LINK"]); os.symlink(os.environ["NEXT"], os.environ["LINK"])
+    print("     ==== the newer version from here", flush=True)
+    g.reload()
+    g.menu()
+    g.shot("newer")
+    for n in (1, 2):
+        P.open_world(g, "Older")
+        g.pg.wait_for_timeout(5000)
+        P.check(f"Cobblemon: a world of the last version keeps its Pokemon, {n}", sorted((p["species"], p["level"]) for p in party(g)) == before, party(g))
+        P.leave(g)
+
+
 def t_note(g):
     """The note about the graphics card: this computer has none, so it has to come."""
     for i in range(60):
@@ -1291,4 +1317,4 @@ def t_tap(g):
     P.leave(g)
 
 
-TESTS = {"note": t_note, "biomes": t_biomes, "dust": t_dust, "same": t_same, "dims": t_dims, "stall": t_stall, "tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
+TESTS = {"upgrade": t_upgrade, "note": t_note, "biomes": t_biomes, "dust": t_dust, "same": t_same, "dims": t_dims, "stall": t_stall, "tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
