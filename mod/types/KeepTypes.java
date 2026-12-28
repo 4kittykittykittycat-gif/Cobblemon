@@ -29,6 +29,7 @@ public class KeepTypes {
 		for (ClassNode c : all.values()) {
 			if (!c.name.startsWith("kotlin/")) for (FieldNode f : c.fields) if ((f.access & Opcodes.ACC_FINAL) != 0 && (f.access & Opcodes.ACC_STATIC) == 0) { f.access &= ~Opcodes.ACC_FINAL; fields++; }
 			for (MethodNode m : c.methods) calls += calls(c, m);
+			if (c.name.endsWith("/bedrock/animation/BedrockKeyFrameBoneValue")) remembers(c);
 			ClassWriter w = new ClassWriter(0); c.accept(w); write(c.name, w.toByteArray());
 		}
 		System.out.println("KeepTypes: " + all.size() + " classes, " + fields + " fields opened, " + calls + " calls moved, " + anns + " annotations kept, " + made + " empty constructors added");
@@ -111,6 +112,15 @@ public class KeepTypes {
 		return n;
 	}
 
+	/** The place where KeyFrames keeps the order */
+	static void remembers(ClassNode c) {
+		c.interfaces.add("chromium/fabric/KeyFrames$Remembers"); String d = "[Ljava/lang/Object;"; c.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_TRANSIENT, "cobble$sorted", d, null, null));
+		MethodNode g = new MethodNode(Opcodes.ACC_PUBLIC, "cobble$sorted", "()" + d, null, null); g.maxStack = 1; g.maxLocals = 1;
+		g.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); g.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, c.name, "cobble$sorted", d)); g.instructions.add(new InsnNode(Opcodes.ARETURN)); c.methods.add(g);
+		MethodNode s = new MethodNode(Opcodes.ACC_PUBLIC, "cobble$sorted", "(" + d + ")V", null, null); s.maxStack = 2; s.maxLocals = 2;
+		s.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); s.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); s.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, c.name, "cobble$sorted", d)); s.instructions.add(new InsnNode(Opcodes.RETURN)); c.methods.add(s);
+	}
+
 	static int calls(ClassNode c, MethodNode m) {
 		int n = 0;
 		if (c.name.equals("com/google/gson/internal/$Gson$Types")) {
@@ -143,6 +153,10 @@ public class KeepTypes {
 			m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "chromium/fabric/CobbleFast", "exists", m.desc)); m.instructions.add(new InsnNode(Opcodes.IRETURN)); m.maxStack = 1; System.out.println("KeepTypes: files are looked for once"); return 1;
 		}
 		if (c.name.equals("com/cobblemon/mod/common/client/CobblemonClient") && m.name.equals("reloadCodedAssets")) { m.instructions.insert(new MethodInsnNode(Opcodes.INVOKESTATIC, "chromium/fabric/CobbleFast", "reloaded", "()V")); n++; }
+		if (c.name.endsWith("/bedrock/animation/BedrockKeyFrameBoneValue") && m.name.equals("resolve")) {
+			m.instructions.clear(); m.tryCatchBlocks.clear(); m.localVariables = null; m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); m.instructions.add(new VarInsnNode(Opcodes.DLOAD, 1)); m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
+			m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "chromium/fabric/KeyFrames", "resolve", "(Ljava/util/Map;" + m.desc.substring(1))); m.instructions.add(new InsnNode(Opcodes.ARETURN)); m.maxStack = 4; System.out.println("KeepTypes: a bone's points in time are sorted once"); return 1;
+		}
 		// small things of Java that TeaVM doesn't have
 		for (AbstractInsnNode i : m.instructions) {
 			if (i instanceof TypeInsnNode t && t.desc.equals("java/security/InvalidParameterException")) { t.desc = "java/lang/IllegalArgumentException"; n++; }
