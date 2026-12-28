@@ -143,9 +143,11 @@ def meet(g, mon, level):
     """A wild Pokemon two blocks in front of the player, who looks at it."""
     g.command(f"/pokespawnat {AT[0]}.5 200 {AT[2]}.5 {mon} level={level}")
     g.until(mon + " to be there", lambda s: any(p["species"].lower() == mon for p in s["cobble"].get("world", [])), 30)
-    for _ in range(12):
-        g.command(f"/execute as @e[type=cobblemon:pokemon,limit=1,sort=nearest] at @s run tp @p ~ ~ ~-3 0 12")
-        g.pg.wait_for_timeout(700)
+    one = "@e[type=cobblemon:pokemon,limit=1,sort=nearest]"
+    g.command(f"/data merge entity {one} {{NoAI:1b}}")
+    for _ in range(4):
+        g.command(f"/execute at {one} run tp @p ~ ~ ~-2.2 facing entity {one} eyes")
+        g.pg.wait_for_timeout(1200)
         if g.state()["world"]["hit"] == "pokemon":
             return True
     g.shot("not-in-front")
@@ -178,7 +180,6 @@ def t_battle(g):
     # catching, in a battle
     g.command("/give @s cobblemon:master_ball 5")
     check("Cobblemon: a second one stands in front", meet(g, "pidgey", 5))
-    g.command("/execute as @e[type=cobblemon:pokemon,limit=1,sort=nearest] at @s run tp @p ~ ~ ~-4 0 8")
     g.key("1")
     g.pg.wait_for_timeout(500)
     P.use(g)
