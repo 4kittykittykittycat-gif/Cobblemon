@@ -299,6 +299,7 @@ if len(sys.argv) > 2:
 						double v7""", """						this.player.serverLevel().getChunkSource().move(this.player);
 					} else if (!this.landIsThere(0.0, 0.0) || !this.landIsThere(v2 - this.player.getX(), v4 - this.player.getZ())) {
 						this.player.absMoveTo(this.player.getX(), this.player.getY(), this.player.getZ(), v5, v6);
+						this.player.serverLevel().getChunkSource().move(this.player); // or nobody makes the land around him
 					} else {
 						double v7"""), ("""	public void resetPosition() {
 """, """	/** Around the player, or where he wants to go. */
