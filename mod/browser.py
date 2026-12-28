@@ -249,6 +249,21 @@ if len(sys.argv) > 2:
 			return;
 		}
 """),
+        ("""		BlockState v10 = this.getBlockState(v6);
+		v10.getBlock().animateTick(v10, this, v6, v4);
+""", """		BlockState v10 = this.getBlockState(v6);
+		// most of these 1300 places are air, and only the Nether's biomes have something in it
+		if (v5 == null && v10.isAir() && this.dimension() == Level.OVERWORLD && !this.particlesHere) {
+			return;
+		}
+		v10.getBlock().animateTick(v10, this, v6, v4);
+"""),
+        ("""	public void animateTick(int v0, int v1, int v2) {
+""", """	private boolean particlesHere;
+
+	public void animateTick(int v0, int v1, int v2) {
+		this.particlesHere = this.getNoiseBiome(v0 >> 2, v1 >> 2, v2 >> 2).value().getAmbientParticle().isPresent();
+"""),
         ("""			this.getBiome(v6)
 				.value()""", """			this.getNoiseBiome(v6.getX() >> 2, v6.getY() >> 2, v6.getZ() >> 2)
 				.value()"""),
