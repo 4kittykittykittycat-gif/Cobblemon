@@ -39,7 +39,8 @@ for p in sorted(patches.rglob("*.patch")):
     if r.returncode:
         bad += 1
         print("FAILED", rel, r.stdout[-600:], r.stderr[-300:])
-subprocess.run([sys.executable, "-I", ROOT / "mod/browser.py", dst, "start"], check=True)
+subprocess.run([sys.executable, "-I", ROOT / "mod/browser.py", dst, "start", src], check=True)
+changed.update(f.relative_to(dst).as_posix()[:-5] for f in dst.rglob("*.java"))
 # classes the platform modules replace for the whole program
 root = version
 while info(root).get("base"):

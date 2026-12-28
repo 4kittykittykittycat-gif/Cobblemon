@@ -8,6 +8,9 @@ D = Path(sys.argv[1])
 
 def edit(f, *pairs):
     p = D / f
+    if not p.exists():  # not changed by us before: Mojang's own
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text((Path(sys.argv[3]) / f).read_text())
     s = p.read_text()
     for a, b in pairs:
         if s.count(a) != 1:
