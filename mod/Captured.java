@@ -13,14 +13,18 @@ public class Captured {
 		int n = 0;
 		try (ZipFile ours = new ZipFile(a[0]); ZipFile orig = new ZipFile(a[1]); ZipOutputStream out = new ZipOutputStream(new BufferedOutputStream(new FileOutputStream(a[2])))) {
 			out.setLevel(1);
+			// an inner class in an inner class uses the outer one's variables, so all the names have to be known first
+			Map<String, String> all = new HashMap<>();
+			for (ZipEntry e : Collections.list(ours.entries())) if (e.getName().contains("$") && e.getName().endsWith(".class") && orig.getEntry(e.getName()) != null)
+				vals(node(ours.getInputStream(e).readAllBytes()), node(orig.getInputStream(orig.getEntry(e.getName())).readAllBytes()), all);
 			for (ZipEntry e : Collections.list(ours.entries())) {
 				byte[] b = ours.getInputStream(e).readAllBytes(); ZipEntry o = orig.getEntry(e.getName());
 				if (o != null) {
 					byte[] ob = orig.getInputStream(o).readAllBytes(); if (Arrays.equals(b, ob)) { out.putNextEntry(new ZipEntry(e.getName())); out.write(b); out.closeEntry(); continue; }
-					ClassNode x = node(b), y = node(ob); List<FieldNode> p = val(x), q = val(y); Map<String, String> m = new HashMap<>();
+					ClassNode x = node(b), y = node(ob); Map<String, String> m = new HashMap<>(); vals(x, y, m);
 					if (p.size() == q.size()) for (int i = 0; i < p.size(); i++) { if (!p.get(i).desc.equals(q.get(i).desc)) { m.clear(); break; } if (!p.get(i).name.equals(q.get(i).name)) m.put(x.name + "." + p.get(i).name, q.get(i).name); }
 					lambdas(x, y, m);
-					if (!m.isEmpty()) { ClassWriter w = new ClassWriter(0); new ClassReader(b).accept(new ClassRemapper(w, new SimpleRemapper(m)), 0); b = w.toByteArray(); n++; }
+					if (!m.isEmpty() || uses(x, all)) { ClassWriter w = new ClassWriter(0); new ClassReader(b).accept(new ClassRemapper(w, new SimpleRemapper(with(all, m))), 0); b = w.toByteArray(); n++; }
 					b = originals(node(b), y, b);
 				}
 				out.putNextEntry(new ZipEntry(e.getName())); out.write(b); out.closeEntry();
@@ -30,6 +34,13 @@ public class Captured {
 		System.out.println("Originals: " + kept + " methods that we didn't change are Mojang's own again, " + changed + " are ours");
 		System.out.println("Captured: " + n + " classes with Mojang's names again");
 	}
+	static void vals(ClassNode x, ClassNode y, Map<String, String> to) {
+		List<FieldNode> p = val(x), q = val(y); Map<String, String> m = new HashMap<>(); if (p.size() != q.size()) return;
+		for (int i = 0; i < p.size(); i++) { if (!p.get(i).desc.equals(q.get(i).desc)) return; if (!p.get(i).name.equals(q.get(i).name)) m.put(x.name + "." + p.get(i).name, q.get(i).name); }
+		to.putAll(m);
+	}
+	static Map<String, String> with(Map<String, String> a, Map<String, String> b) { Map<String, String> m = new HashMap<>(a); m.putAll(b); return m; }
+	static boolean uses(ClassNode c, Map<String, String> all) { for (MethodNode m : c.methods) for (AbstractInsnNode i : m.instructions) if (i instanceof FieldInsnNode f && all.containsKey(f.owner + "." + f.name)) return true; return false; }
 	static int kept, changed;
 	/** Mojang's compiler leaves variables out of its tables once they aren't used any more, and some mixins count on that. So a method
 	 * of a class we changed that still does the same is taken from Mojang's. */
