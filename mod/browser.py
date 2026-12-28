@@ -288,6 +288,44 @@ if len(sys.argv) > 2:
 	private int light;
 
 	protected int getLightColor(float v0) {"""))
+    # the colour of the sky and of the fog: 648 biomes looked up for every picture. It changes slowly: 20 times a second is enough
+    edit("net/minecraft/client/multiplayer/ClientLevel.java", ("""		Vec3 v5 = CubicSampler.gaussianSampleVec3(v3, (v1x, v2x, v3x) -> Vec3.fromRGB24(v4.getNoiseBiomeAtQuart(v1x, v2x, v3x).value().getSkyColor()));
+""", """		long now = net.minecraft.Util.getMillis();
+		if (this.sky == null || now - this.skyAt >= 50L || this.skyFrom.distanceToSqr(v3) > 4.0) {
+			this.skyAt = now;
+			this.skyFrom = v3;
+			this.sky = CubicSampler.gaussianSampleVec3(v3, (v1x, v2x, v3x) -> Vec3.fromRGB24(v4.getNoiseBiomeAtQuart(v1x, v2x, v3x).value().getSkyColor()));
+		}
+		Vec3 v5 = this.sky;
+"""), ("	public Vec3 getSkyColor(Vec3 v0, float v1) {", """	private Vec3 sky, skyFrom;
+	private long skyAt;
+
+	public Vec3 getSkyColor(Vec3 v0, float v1) {"""))
+    edit("net/minecraft/client/renderer/FogRenderer.java", ("""			Vec3 v27 = CubicSampler.gaussianSampleVec3(
+				v26, (v3x""", """			long now = net.minecraft.Util.getMillis();
+			if (fog == null || fogIn != v2 || now - fogAt >= 50L || fogFrom.distanceToSqr(v26) > 4.0) {
+				fogAt = now;
+				fogIn = v2;
+				fogFrom = v26;
+				fog = CubicSampler.gaussianSampleVec3(
+				v26, (v3x"""), (""".value().getFogColor()), v24)
+			);
+""", """.value().getFogColor()), v24)
+				);
+			}
+			Vec3 v27 = fog;
+"""), ("public class FogRenderer {\n", """public class FogRenderer {
+	private static Vec3 fog, fogFrom;
+	private static Object fogIn;
+	private static long fogAt;
+"""))
+    # who am I: asked many times for every picture, and it read the id's text each time
+    edit("net/minecraft/client/User.java", ("""			return UUIDTypeAdapter.fromString(this.getUuid());
+""", """			if (this.id == null) {
+				this.id = UUIDTypeAdapter.fromString(this.getUuid());
+			}
+			return this.id;
+"""), ("	private final String uuid;\n", "	private final String uuid;\n	private UUID id;\n"))
     # a full piece of land took up to 60 ms in one go, and the picture waited for it. It stops in the middle now
     edit("net/minecraft/client/renderer/chunk/ChunkRenderDispatcher.java", ("""					for (BlockPos vww14 : BlockPos.betweenClosed(vww6, vww7)) {
 """, """					int blocks = 0;
