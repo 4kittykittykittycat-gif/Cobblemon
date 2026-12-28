@@ -1079,9 +1079,9 @@ def t_note(g):
         if s.get("screen") == "TitleScreen":
             break
         g.pg.wait_for_timeout(500)
-    for i in range(6):
+    for i in range(14):
         g.shot(f"title-{i}")
-        g.pg.wait_for_timeout(700)
+        g.pg.wait_for_timeout(1200)
 
 
 def t_dust(g):
