@@ -24,9 +24,13 @@ def floor(g, name):
     P.new_world(g, name)
     g.pg.wait_for_timeout(3000)
     for c in ("/gamerule doMobSpawning false", "/gamerule doPokemonSpawning false", "/gamerule doDaylightCycle false", "/gamerule doWeatherCycle false", "/time set 2000",
-              "/fill 90 199 90 110 199 110 smooth_stone", f"/tp @s {AT[0]}.5 {AT[1]} {AT[2] - 4}.5 0 15"):
+              f"/tp @s {AT[0]}.5 {AT[1] + 1} {AT[2] - 4}.5 0 15", "/effect give @s slow_falling 60 0 true"):
         g.command(c)
-        g.pg.wait_for_timeout(700)
+        g.pg.wait_for_timeout(500)
+    # only once the land around it is loaded
+    if not ask(g, "/fill 90 199 90 110 199 110 smooth_stone", r"filled|No blocks", 90):
+        raise TimeoutError("no floor")
+    g.command(f"/tp @s {AT[0]}.5 {AT[1]} {AT[2] - 4}.5 0 15")
     g.pg.wait_for_timeout(3000)
 
 
