@@ -17,16 +17,18 @@ import net.minecraft.client.renderer.GameRenderer;
 import org.joml.Matrix4f;
 
 /** Drawing the Pokemon at the side and the notes in the corner takes as long as half the world: a call to the browser for every
- * letter's shadow, every bar, every icon. They hardly change, so they are drawn 20 times a second, to the side, and one picture of
+ * letter's shadow, every bar, every icon. They hardly change, so they are drawn 5 or 20 times a second, to the side, and one picture of
  * them goes on the screen every time. */
 public final class HudCache {
-	private static final long EVERY = 50L;
-	private static final HudCache TOASTS = new HudCache(), PARTY = new HudCache();
+	private static final HudCache TOASTS = new HudCache(200L), PARTY = new HudCache(50L);
+	/** While nothing slides. The portraits at the side are alive, a note isn't. */
+	private final long every;
 	private TextureTarget target;
 	private long drawn;
 	private double scale;
 
-	private HudCache() {
+	private HudCache(long every) {
+		this.every = every;
 	}
 
 	public static void toasts(ToastComponent t, GuiGraphics g) {
@@ -58,7 +60,7 @@ public final class HudCache {
 		}
 		long time = Util.getMillis();
 		g.flush();
-		if (fresh || now || time - this.drawn >= EVERY || this.scale != window.getGuiScale()) {
+		if (fresh || now || time - this.drawn >= this.every || this.scale != window.getGuiScale()) {
 			this.drawn = time;
 			this.scale = window.getGuiScale();
 			this.target.clear(false);
