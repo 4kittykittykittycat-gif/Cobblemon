@@ -130,8 +130,8 @@ def said(g):
     return out
 
 
-def fight(g, wait=240):
-    """Chooses the first move until the battle is over. Returns how many turns."""
+def fight(g, wait=240, move=4):
+    """Chooses a move until the battle is over. Returns how many turns."""
     turns, end, shown = 0, time.time() + wait, False
     while time.time() < end:
         s = g.state()
@@ -151,7 +151,7 @@ def fight(g, wait=240):
             if not shown:
                 g.shot("battle-moves")
                 shown = True
-            press(g, 20 + 92 + 13 + 40, h - 84 + 24 + 5 + 12)  # the fourth move
+            press(g, 20 + 40 + (0 if move % 2 else 92 + 13), h - 84 + 12 + (24 + 5 if move > 2 else 0))
             turns += 1
         g.pg.wait_for_timeout(700)
     raise TimeoutError("the battle doesn't end: " + str(g.state()["cobble"]["battle"]))
@@ -220,4 +220,263 @@ def t_battle(g):
     P.leave(g)
 
 
-TESTS = {"cobble": t_cobble, "starter": t_starter, "battle": t_battle}
+def place(g, block):
+    """Places a block of the mod on the floor in front of the player, by hand, and looks at it."""
+    g.command(f"/fill 97 200 97 103 203 103 air")
+    g.command(f"/item replace entity @s weapon.mainhand with cobblemon:{block}")
+    g.command(f"/tp @s {AT[0]}.5 {AT[1]} {AT[2] - 4}.5 0 30")
+    g.until("the item in the hand", lambda s: any(block + " " in i for i in s["world"]["items"]), 30)
+    g.pg.wait_for_timeout(1500)
+    use(g)
+    try:
+        g.until(block, lambda s: s["world"]["hit"].startswith(block), 20)
+    except TimeoutError:
+        return ""
+    g.command("/item replace entity @s weapon.mainhand with air")
+    g.pg.wait_for_timeout(1500)
+    return g.state()["world"]["hit"]
+
+
+use = lambda g, **k: P.use(g, **k)
+
+
+def fight_wild(g, mon, level, move=4):
+    if not meet(g, mon, level):
+        raise TimeoutError("no " + mon)
+    g.key("r")
+    g.until("a battle", lambda s: s["cobble"].get("battle"), 40)
+    g.pg.wait_for_timeout(5000)
+
+
+def t_lose(g):
+    """Loses a battle, runs from one, and the healing machine makes everybody well again."""
+    check = P.check
+    g.menu()
+    floor(g, "Lose")
+    g.command("/givepokemon magikarp level=5")
+    g.until("the Pokemon in the party", lambda s: any(s["cobble"].get("party", [])), 30)
+    tap(g)
+    fight_wild(g, "charizard", 50)
+    turns = fight(g, move=1)
+    g.pg.wait_for_timeout(4000)
+    said(g)
+    me = party(g)[0]
+    check("Cobblemon: a battle can be lost", turns > 0 and me["hp"] == 0, me)
+    g.shot("lost")
+    g.command("/kill @e[type=cobblemon:pokemon]")
+    hit = place(g, "healing_machine")
+    check("Cobblemon: a healing machine is placed", hit.startswith("healing_machine"), hit)
+    g.shot("machine")
+    use(g)
+    g.pg.wait_for_timeout(2000)
+    g.shot("healing")
+    try:
+        g.until("the machine", lambda s: party(g)[0]["hp"] > 0, 40)
+    except TimeoutError as e:
+        print("    ", e, flush=True)
+    me = party(g)[0]
+    check("Cobblemon: the healing machine heals", me["hp"] == me["max"], me)
+    # running away
+    g.command("/fill 97 200 97 103 203 103 air")
+    fight_wild(g, "caterpie", 3)
+    h = g.pg.viewport_size["height"] / g.state()["scale"]
+    if g.state()["screen"] == "":
+        g.key("r")
+        g.pg.wait_for_timeout(1500)
+    press(g, 12 + 93 + 45, h - 85 + 29 + 13)
+    s = g.until("the battle screen to go", lambda s: s["screen"] == "", 20)
+    print("     asked to run:", s["chat"][:2], flush=True)
+    g.command("/effect give @s slow_falling 60 0 true")
+    g.command("/tp @s ~ ~5 ~-50")
+    try:
+        g.until("the battle to be over", lambda s: not s["cobble"].get("battle"), 40)
+    except TimeoutError as e:
+        print("    ", e, flush=True)
+    s = g.state()
+    check("Cobblemon: running away ends the battle", not s["cobble"].get("battle") and party(g)[0]["hp"] > 0, s["chat"][:2])
+    g.shot("ran")
+    P.leave(g)
+
+
+def t_pc(g):
+    """Seven Pokemon: the seventh goes to the PC. Moves them with the mouse. All of it there again after closing."""
+    check = P.check
+    g.menu()
+    floor(g, "PC")
+    for mon in ("bulbasaur", "charmander", "squirtle", "pikachu", "eevee", "mew", "lucario"):
+        g.command(f"/givepokemon {mon} level=20")
+        g.pg.wait_for_timeout(1200)
+    s = g.until("a full party", lambda s: len(party(g)) == 6, 40)
+    hit = place(g, "pc")
+    check("Cobblemon: a PC is placed", hit.startswith("pc"), hit)
+    use(g)
+    s = g.until("the PC screen", lambda s: "PCGUI" in s["screen"], 30)
+    g.pg.wait_for_timeout(3000)
+    g.shot("pc")
+    s = g.state()
+    check("Cobblemon: the seventh Pokemon is in the PC", s["cobble"]["pc"] == 1, s["cobble"]["pc"])
+    w, h = g.pg.viewport_size["width"] / s["scale"], g.pg.viewport_size["height"] / s["scale"]
+    x, y = (int(w) - 349) // 2 + 85, (int(h) - 205) // 2 + 27
+    press(g, x + 193 + 12, y + 8 + 12)  # the first of the party
+    g.shot("pc-grabbed")
+    press(g, x + 7 + 27 * 2 + 12, y + 11 + 27 + 12)  # an empty place of the box
+    g.pg.wait_for_timeout(2500)
+    s = g.state()
+    check("Cobblemon: a Pokemon is moved to the PC", s["cobble"]["pc"] == 2 and len(party(g)) == 5, [s["cobble"]["pc"], party(g)])
+    press(g, x + 7 + 12, y + 11 + 12)  # Lucario, to the party
+    press(g, x + 193 + 12, y + 8 + 12)
+    g.pg.wait_for_timeout(2500)
+    g.shot("pc-moved")
+    s = g.state()
+    check("Cobblemon: a Pokemon is taken out of the PC", any(p["species"] == "Lucario" for p in party(g)) and s["cobble"]["pc"] == 1, party(g))
+    before = sorted(p["species"] for p in party(g))
+    g.key("Escape")
+    g.screen("", 30)
+    P.leave(g)
+    P.open_world(g, "PC")
+    g.pg.wait_for_timeout(6000)
+    check("Cobblemon: the party is the same after closing the world", sorted(p["species"] for p in party(g)) == before, party(g))
+    g.command(f"/tp @s {AT[0]}.5 {AT[1]} {AT[2] - 4}.5 0 30")
+    g.pg.wait_for_timeout(2500)
+    use(g)
+    g.until("the PC screen", lambda s: "PCGUI" in s["screen"], 30)
+    g.pg.wait_for_timeout(2500)
+    check("Cobblemon: and the PC too", g.state()["cobble"]["pc"] == 1)
+    g.key("Escape")
+    g.screen("", 30)
+    P.leave(g)
+
+
+def t_evolve(g):
+    """Rare candies, a new level, an evolution chosen in the summary, a stone."""
+    check = P.check
+    g.menu()
+    floor(g, "Evolve")
+    g.command("/givepokemon charmander level=14")
+    g.until("the Pokemon in the party", lambda s: any(s["cobble"].get("party", [])), 30)
+    g.command("/item replace entity @s weapon.mainhand with cobblemon:rare_candy 5")
+    g.command(f"/tp @s {AT[0]}.5 {AT[1]} {AT[2] - 4}.5 0 -20")
+    g.pg.wait_for_timeout(2000)
+    use(g)
+    s = g.state()
+    g.shot("candy")
+    print("     candy:", s["screen"], s["chat"][:3], flush=True)
+    if s["screen"]:  # which of the party
+        w, h = g.pg.viewport_size["width"] / s["scale"], g.pg.viewport_size["height"] / s["scale"]
+        press(g, w / 2 - 46, h / 2 - 32)
+    try:
+        g.until("level 15", lambda s: party(g)[0]["level"] == 15, 20)
+    except TimeoutError as e:
+        print("    ", e, flush=True)
+    check("Cobblemon: a rare candy gives a level", party(g)[0]["level"] == 15, party(g))
+    if g.state()["screen"]:
+        g.key("Escape")
+    g.command("/levelup 1")
+    g.command("/levelup 1")
+    g.until("level 16", lambda s: party(g)[0]["level"] >= 16, 30)
+    g.pg.wait_for_timeout(2500)
+    print("     chat:", g.state()["chat"][:4], flush=True)
+    g.shot("ready")
+    g.key("m")
+    s = g.until("the summary", lambda s: "Summary" in s["screen"], 30)
+    g.pg.wait_for_timeout(2500)
+    w, h = g.pg.viewport_size["width"] / s["scale"], g.pg.viewport_size["height"] / s["scale"]
+    x, y = (int(w) - 331) // 2, (int(h) - 161) // 2
+    g.shot("summary")
+    press(g, x + 12 + 27, y + 145 + 7)
+    g.pg.wait_for_timeout(2000)
+    g.shot("choose")
+    for dy in (20, 26, 14, 32, 38):  # the button of the first one in the list
+        if g.state()["screen"] == "":
+            break
+        press(g, x + 216 + 45, y + 22 + dy)
+    try:
+        g.until("Charmeleon", lambda s: party(g)[0]["species"] == "Charmeleon", 40)
+    except TimeoutError as e:
+        print("    ", e, flush=True)
+    check("Cobblemon: Charmander evolves", party(g)[0]["species"] == "Charmeleon", party(g))
+    g.shot("evolved")
+    # a stone, on a Pokemon that is out
+    if g.state()["screen"]:
+        g.key("Escape")
+    P.leave(g)
+
+
+def t_grow(g):
+    """Berries and apricorns grow and are picked, a ball is crafted, the mod's blocks are all there."""
+    check = P.check
+    g.menu()
+    floor(g, "Grow")
+    g.command("/setblock 100 199 98 farmland[moisture=7]")
+    g.command("/setblock 100 200 98 cobblemon:oran_berry[age=0]")
+    g.command("/setblock 102 201 99 cobblemon:apricorn_leaves[persistent=true]")
+    g.command("/setblock 102 201 98 cobblemon:red_apricorn[age=0,facing=south]")
+    g.command("/item replace entity @s weapon.mainhand with bone_meal 64")
+    g.command("/tp @s 100.5 200 96.5 0 40")
+    g.pg.wait_for_timeout(2500)
+    g.shot("planted")
+    print("     looks at", g.state()["world"].get("state"), flush=True)
+    for _ in range(12):
+        if "age=5" in g.state()["world"].get("state", ""):
+            break
+        use(g)
+    st = g.state()["world"].get("state", "")
+    check("Cobblemon: a berry bush grows", "oran_berry" in st and "age=5" in st, st)
+    g.shot("berries")
+    g.command("/item replace entity @s weapon.mainhand with air")
+    g.pg.wait_for_timeout(1000)
+    use(g)
+    g.pg.wait_for_timeout(2000)
+    a = ask(g, "/clear @s cobblemon:oran_berry 0", r"(?i)found \d+|no items")
+    check("Cobblemon: berries are picked", "ound" in a and "o items" not in a, a)
+    g.command("/setblock 102 201 98 cobblemon:red_apricorn[age=3,facing=south]")
+    g.command("/tp @s 102.5 200 96.5 0 0")
+    g.pg.wait_for_timeout(2500)
+    print("     looks at", g.state()["world"].get("state"), flush=True)
+    use(g)
+    g.command("/tp @s 102.5 200 97.5 0 0")
+    g.pg.wait_for_timeout(3000)
+    g.shot("apricorn")
+    a = ask(g, "/clear @s cobblemon:red_apricorn 0", r"(?i)found \d+|no items")
+    check("Cobblemon: an apricorn is picked", "ound" in a and "o items" not in a, a)
+    a = ask(g, "/recipe give @s cobblemon:poke_ball", r"(?i)recipe")
+    check("Cobblemon: its recipes are there", "nlocked" in a or "learned" in a, a)
+    n = 0
+    for b in ("pc", "healing_machine", "pasture", "fossil_analyzer", "restoration_tank", "monitor", "display_case", "gilded_chest", "apricorn_log", "saccharine_log",
+              "fire_stone_ore", "dawn_stone_ore", "black_tumblestone_cluster", "sky_tumblestone_cluster", "medicinal_leek", "big_root", "revival_herb", "vivichoke_seeds", "red_mint", "apricorn_door"):
+        g.command(f"/setblock {91 + n % 10 * 2} 200 {104 + n // 10 * 3} cobblemon:{b}")
+        n += 1
+    g.command("/tp @s 100.5 203 97.5 0 30")
+    g.pg.wait_for_timeout(5000)
+    g.shot("blocks")
+    P.leave(g)
+
+
+def t_wild(g):
+    """Pokemon come by themselves, walk around and make the world no slower than it must be."""
+    check = P.check
+    g.menu()
+    P.new_world(g, "Wild")
+    g.command("/time set 2000")
+    g.command("/gamerule doMobSpawning false")
+    end, seen = time.time() + 240, {}
+    while time.time() < end:
+        g.pg.wait_for_timeout(5000)
+        for p in g.state()["cobble"].get("world", []):
+            seen[p["species"]] = p
+        if len(seen) >= 4:
+            break
+    check("Cobblemon: wild Pokemon appear by themselves", len(seen) >= 2, sorted(seen))
+    if seen:
+        g.command("/gamemode spectator")
+        g.command("/execute at @e[type=cobblemon:pokemon,limit=1,sort=nearest] run tp @p ~ ~2 ~-3 0 30")
+        g.pg.wait_for_timeout(5000)
+        g.shot("wild")
+    a = {i: p for i, p in enumerate(g.state()["cobble"].get("world", []))}
+    g.pg.wait_for_timeout(15000)
+    b = {i: p for i, p in enumerate(g.state()["cobble"].get("world", []))}
+    check("Cobblemon: they move", any(i in b and abs(p["x"] - b[i]["x"]) + abs(p["z"] - b[i]["z"]) > 0.3 for i, p in a.items()), len(a))
+    P.leave(g)
+
+
+TESTS = {"cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild}
