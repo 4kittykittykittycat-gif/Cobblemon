@@ -2,6 +2,7 @@ package chromium.fabric;
 
 import java.util.concurrent.CompletableFuture;
 import net.fabricmc.fabric.api.client.networking.v1.ClientLoginNetworking;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerLoginConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerLoginNetworking;
@@ -19,6 +20,7 @@ public final class RealmGate {
 
 	/** The world. */
 	static void world() {
+		CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> CobbleFast.tagsLoaded());
 		ServerLoginNetworking.registerGlobalReceiver(ASK, (server, login, understood, answer, wait, sender) -> {
 			if (!understood && !hasMod(login)) {
 				login.disconnect(Component.literal("This realm needs the Cobblemon mod. Join it with Eaglercraft Online 1.20.1 Cobblemon."));

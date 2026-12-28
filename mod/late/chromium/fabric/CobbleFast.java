@@ -1,10 +1,17 @@
 package chromium.fabric;
 
 import com.cobblemon.mod.common.client.gui.PartyOverlay;
+import com.cobblemon.mod.common.api.conditional.RegistryLikeIdentifierCondition;
+import com.cobblemon.mod.common.api.conditional.RegistryLikeTagCondition;
+import com.cobblemon.mod.common.api.spawning.context.SpawningContext;
+import com.cobblemon.mod.common.api.spawning.detail.SpawnDetail;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -67,5 +74,49 @@ public final class CobbleFast {
 			return;
 		}
 		HudCache.party(g, () -> overlay.render(g, delta));
+	}
+
+	/** Which biomes and blocks a condition is about. For choosing one wild Pokemon this is asked a hundred thousand times. */
+	private static final IdentityHashMap<Object, IdentityHashMap<Object, Boolean>> FITS = new IdentityHashMap<>();
+
+	public static <T> boolean fits(RegistryLikeTagCondition<T> c, T t, Registry<T> registry) {
+		IdentityHashMap<Object, Boolean> known = FITS.computeIfAbsent(c, k -> new IdentityHashMap<>());
+		Boolean b = known.get(t);
+		if (b == null) {
+			b = registry.getResourceKey(t).flatMap(registry::getHolder).map(h -> h.is(c.getTag())).orElse(false);
+			known.put(t, b);
+		}
+		return b;
+	}
+
+	public static <T> boolean fits(RegistryLikeIdentifierCondition<T> c, T t, Registry<T> registry) {
+		IdentityHashMap<Object, Boolean> known = FITS.computeIfAbsent(c, k -> new IdentityHashMap<>());
+		Boolean b = known.get(t);
+		if (b == null) {
+			b = c.getIdentifier().equals(registry.getKey(t));
+			known.put(t, b);
+		}
+		return b;
+	}
+
+	/** The world has other tags now. */
+	public static void tagsLoaded() {
+		FITS.clear();
+		place = null;
+	}
+
+	private static SpawningContext place;
+	private static boolean free;
+
+	/** No Pokemon on rails: the same place is asked about for every kind of Pokemon. */
+	public static boolean notOnRails(SpawnDetail detail, SpawningContext ctx) {
+		if (!detail.getType().equals("pokemon")) {
+			return true;
+		}
+		if (place != ctx) {
+			free = !ctx.getWorld().getBlockState(ctx.getPosition().above()).is(BlockTags.RAILS);
+			place = ctx;
+		}
+		return free;
 	}
 }

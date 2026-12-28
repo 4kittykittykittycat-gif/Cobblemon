@@ -157,6 +157,15 @@ public class KeepTypes {
 			m.instructions.clear(); m.tryCatchBlocks.clear(); m.localVariables = null; m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); m.instructions.add(new VarInsnNode(Opcodes.DLOAD, 1)); m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 3));
 			m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "chromium/fabric/KeyFrames", "resolve", "(Ljava/util/Map;" + m.desc.substring(1))); m.instructions.add(new InsnNode(Opcodes.ARETURN)); m.maxStack = 4; System.out.println("KeepTypes: a bone's points in time are sorted once"); return 1;
 		}
+		// choosing a wild Pokemon, see CobbleFast
+		if (c.name.matches("com/cobblemon/mod/common/api/conditional/RegistryLike(Tag|Identifier)Condition") && m.name.equals("fits") && m.desc.endsWith("Registry;)Z") && (m.access & Opcodes.ACC_STATIC) == 0) {
+			m.instructions.clear(); m.tryCatchBlocks.clear(); m.localVariables = null; for (int i = 0; i < 3; i++) m.instructions.add(new VarInsnNode(Opcodes.ALOAD, i));
+			m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "chromium/fabric/CobbleFast", "fits", "(L" + c.name + ";Ljava/lang/Object;Lnet/minecraft/core/Registry;)Z")); m.instructions.add(new InsnNode(Opcodes.IRETURN)); m.maxStack = 3; System.out.println("KeepTypes: remembered in " + c.name); return 1;
+		}
+		if (c.name.equals("com/cobblemon/mod/common/api/spawning/influence/RestrictedSpawnBlocksInfluence") && m.name.equals("affectSpawnable")) {
+			m.instructions.clear(); m.tryCatchBlocks.clear(); m.localVariables = null; m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
+			m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "chromium/fabric/CobbleFast", "notOnRails", m.desc)); m.instructions.add(new InsnNode(Opcodes.IRETURN)); m.maxStack = 2; System.out.println("KeepTypes: rails are looked for once"); return 1;
+		}
 		// small things of Java that TeaVM doesn't have
 		for (AbstractInsnNode i : m.instructions) {
 			if (i instanceof TypeInsnNode t && t.desc.equals("java/security/InvalidParameterException")) { t.desc = "java/lang/IllegalArgumentException"; n++; }
