@@ -1010,7 +1010,13 @@ def t_same(g):
             break
     g.key(" ", 400)
     g.command("/tp @s 200 120 200 45 30")
+    try:
+        t = WorldTime("making land for a minute")
+    except Exception as e:
+        t = None  # only with CDP=1
     g.pg.wait_for_timeout(60000)
+    if t:
+        t.stop()
     w = g.state()["world"]
     print(f"     at {w['x']:.0f} {w['y']:.1f} {w['z']:.0f}, {w['chunks']} chunks", flush=True)
     g.shot("standing")
