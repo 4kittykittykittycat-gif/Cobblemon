@@ -30,6 +30,9 @@ def floor(g, name):
     # only once the land around it is loaded
     if not ask(g, "/fill 90 199 90 110 199 110 smooth_stone", r"filled|No blocks", 90):
         raise TimeoutError("no floor")
+    # and once he sees it: the world no longer stands still until the land around him is there
+    g.command(f"/tp @s {AT[0]}.5 {AT[1]} {AT[2] - 4}.5 0 70")
+    g.until("the floor under his feet", lambda s: "smooth_stone" in str(s["world"]["hit"]), 180)
     g.command(f"/tp @s {AT[0]}.5 {AT[1]} {AT[2] - 4}.5 0 15")
     g.pg.wait_for_timeout(3000)
 
@@ -1006,10 +1009,12 @@ def t_same(g):
             g.key(" ", 60)
         g.pg.wait_for_timeout(700)
         y = g.state()["world"]["y"]
+        g.key(" ", 700)
+        g.pg.wait_for_timeout(700)
+        high = g.state()["world"]["y"]
         g.pg.wait_for_timeout(1500)
-        if abs(g.state()["world"]["y"] - y) < 0.05:
+        if high > y + 1 and abs(g.state()["world"]["y"] - high) < 0.05:  # up, and stays there: not on the ground
             break
-    g.key(" ", 400)
     g.command("/tp @s 200 120 200 45 30")
     try:
         t = WorldTime("making land for a minute")
@@ -1047,7 +1052,8 @@ def t_dust(g):
     for c in ("/time set 6000", "/weather clear", "/gamerule doMobSpawning false", "/tp @s 100.5 220 96.5 0 5"):
         g.command(c)
     g.pg.wait_for_timeout(15000)
-    for c in ("/fill 90 199 90 110 199 115 stone", "/tp @s 100.5 200 96.5 0 5"):
+    ask(g, "/fill 90 199 90 110 199 115 stone", r"filled|No blocks", 90)
+    for c in ("/tp @s 100.5 200 96.5 0 5",):
         g.command(c)
     g.pg.wait_for_timeout(3000)
     kinds = ("flame", "cloud", "heart", "cherry_leaves", "happy_villager", "campfire_cosy_smoke", "soul", "note", "end_rod")
