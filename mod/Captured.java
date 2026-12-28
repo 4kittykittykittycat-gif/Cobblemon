@@ -22,7 +22,6 @@ public class Captured {
 				if (o != null) {
 					byte[] ob = orig.getInputStream(o).readAllBytes(); if (Arrays.equals(b, ob)) { out.putNextEntry(new ZipEntry(e.getName())); out.write(b); out.closeEntry(); continue; }
 					ClassNode x = node(b), y = node(ob); Map<String, String> m = new HashMap<>(); vals(x, y, m);
-					if (p.size() == q.size()) for (int i = 0; i < p.size(); i++) { if (!p.get(i).desc.equals(q.get(i).desc)) { m.clear(); break; } if (!p.get(i).name.equals(q.get(i).name)) m.put(x.name + "." + p.get(i).name, q.get(i).name); }
 					lambdas(x, y, m);
 					if (!m.isEmpty() || uses(x, all)) { ClassWriter w = new ClassWriter(0); new ClassReader(b).accept(new ClassRemapper(w, new SimpleRemapper(with(all, m))), 0); b = w.toByteArray(); n++; }
 					b = originals(node(b), y, b);
