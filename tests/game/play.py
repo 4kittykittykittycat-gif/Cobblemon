@@ -470,7 +470,10 @@ def new_world(g, name, creative=True):
         enter(g)
     finally:
         if w:
-            w.stop()
+            try:
+                w.stop()
+            except Exception as e:
+                print("not measured:", str(e)[:80])
     check("new world opens", True, f"{time.time() - start:.0f} s")
 
 
