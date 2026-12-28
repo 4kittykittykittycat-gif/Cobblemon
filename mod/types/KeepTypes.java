@@ -129,6 +129,13 @@ public class KeepTypes {
 			m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, G, "parameterized", "(Ljava/lang/reflect/Type;[Ljava/lang/reflect/Type;)Lcom/google/gson/reflect/TypeToken;")); m.instructions.add(new InsnNode(Opcodes.ARETURN));
 			m.maxStack = 2; return 1;
 		}
+		// asked for every Pokemon in every picture, see CobbleFast
+		if (c.name.equals("com/cobblemon/mod/common/util/PlayerExtensionsKt") && m.name.equals("isLookingAt")) {
+			m.instructions.clear(); m.tryCatchBlocks.clear(); m.localVariables = null;
+			m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0)); m.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1)); m.instructions.add(new VarInsnNode(Opcodes.FLOAD, 2)); m.instructions.add(new VarInsnNode(Opcodes.FLOAD, 3));
+			m.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "chromium/fabric/CobbleFast", "isLookingAt", m.desc)); m.instructions.add(new InsnNode(Opcodes.IRETURN));
+			m.maxStack = 4; System.out.println("KeepTypes: isLookingAt is quick"); return 1;
+		}
 		// small things of Java that TeaVM doesn't have
 		for (AbstractInsnNode i : m.instructions) {
 			if (i instanceof TypeInsnNode t && t.desc.equals("java/security/InvalidParameterException")) { t.desc = "java/lang/IllegalArgumentException"; n++; }

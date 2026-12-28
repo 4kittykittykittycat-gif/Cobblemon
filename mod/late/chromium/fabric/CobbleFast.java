@@ -1,0 +1,41 @@
+package chromium.fabric;
+
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+
+/** The same answers as Cobblemon's own code, with less work. KeepTypes puts the calls in. */
+public final class CobbleFast {
+	private CobbleFast() {
+	}
+
+	/** Cobblemon walks along the look in 1000 steps, for every Pokemon in every picture. This is the box and the line at once. */
+	public static boolean isLookingAt(Entity me, Entity other, float far, float step) {
+		AABB b = other.getBoundingBox();
+		double x = me.getX(), y = me.getEyeY(), z = me.getZ();
+		// too far away for any direction: no need to know where the player looks
+		double dx = Math.max(Math.max(b.minX - x, x - b.maxX), 0), dy = Math.max(Math.max(b.minY - y, y - b.maxY), 0), dz = Math.max(Math.max(b.minZ - z, z - b.maxZ), 0);
+		if (dx * dx + dy * dy + dz * dz > (double) far * far) {
+			return false;
+		}
+		Vec3 d = me.getLookAngle();
+		double from = step, to = far;
+		for (int i = 0; i < 3; i++) {
+			double p = i == 0 ? x : i == 1 ? y : z, v = i == 0 ? d.x : i == 1 ? d.y : d.z;
+			double lo = i == 0 ? b.minX : i == 1 ? b.minY : b.minZ, hi = i == 0 ? b.maxX : i == 1 ? b.maxY : b.maxZ;
+			if (Math.abs(v) < 1.0E-9) {
+				if (p < lo || p >= hi) {
+					return false;
+				}
+				continue;
+			}
+			double a = (lo - p) / v, c = (hi - p) / v;
+			from = Math.max(from, Math.min(a, c));
+			to = Math.min(to, Math.max(a, c));
+			if (from > to) {
+				return false;
+			}
+		}
+		return true;
+	}
+}
