@@ -24,4 +24,4 @@ if len(sys.argv) > 2:
 else:
     # realms say in every list, also in our other versions, that they need the mod
     edit("eaglercraftonline/RealmHost.java", ("SharedConstants.getCurrentVersion().getName()", 'SharedConstants.getCurrentVersion().getName() + "-Cobblemon"'))
-    edit("eaglercraftonline/EaglercraftOnlineBuild.java", ('" by maz_35"', '" by maz_35, Cobblemon 1.5.2 by the Cobblemon team"'))
+    edit("eaglercraftonline/EaglercraftOnlineBuild.java", ('" by maz_35"', '" by maz_35 + Cobblemon 1.5.2"'))
