@@ -1046,4 +1046,39 @@ def t_zoo(g):
     P.leave(g)
 
 
-TESTS = {"zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
+def t_tap(g):
+    """R as a very short tap: without a Pokemon it says why, with one it starts a battle every time."""
+    check = P.check
+    g.menu()
+    floor(g, "Tap")
+
+    def tap():
+        g.pg.keyboard.down("r")
+        g.pg.keyboard.up("r")
+
+    tap()
+    g.pg.wait_for_timeout(700)
+    g.shot("no-pokemon")
+    g.command("/givepokemon charizard level=50")
+    g.until("the Pokemon in the party", lambda s: any(s["cobble"].get("party", [])), 30)
+    good = 0
+    for n in range(5):
+        if not meet(g, "caterpie", 3):
+            continue
+        tap()
+        try:
+            g.until("a battle", lambda s: s["cobble"].get("battle"), 15)
+            good += 1
+        except TimeoutError as e:
+            print("    ", e, flush=True)
+        g.command("/stopbattle @s")
+        g.pg.wait_for_timeout(1000)
+        if g.state()["screen"]:
+            g.key("Escape")
+        g.command("/kill @e[type=cobblemon:pokemon]")
+        g.pg.wait_for_timeout(1500)
+    check("Cobblemon: a short tap of R starts a battle", good == 5, f"{good} of 5")
+    P.leave(g)
+
+
+TESTS = {"tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
