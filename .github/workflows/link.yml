@@ -88,7 +88,14 @@ jobs:
           only=$(sed -n 's/.*tests:\([a-z |]*\).*/\1/p' <<< "$MESSAGE" | head -1 | cut -d'|' -f${{ matrix.part }})
           # "tests: long long file" is the long test twice in a row, on the one file that players get
           [[ $only == *long* ]] && t=12600 || t=14000
-          TEST_SECONDS=$t python3 tests/game/play.py web/dist test-out $only
+          # "tests: firefox cobble": the same tests in Firefox
+          run=(python3 tests/game/play.py)
+          if [[ $only == *firefox* ]]; then
+            only=${only/firefox/}; python3 -m playwright install --with-deps firefox > /dev/null
+            sudo apt-get install -yq xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 > /dev/null
+            export BROWSER=firefox LIBGL_ALWAYS_SOFTWARE=1; run=(xvfb-run -a -s "-screen 0 1280x800x24" "${run[@]}")
+          fi
+          TEST_SECONDS=$t "${run[@]}" web/dist test-out $only
       - name: Console output
         if: always()
         run: |
