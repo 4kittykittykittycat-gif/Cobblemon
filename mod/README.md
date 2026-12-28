@@ -34,13 +34,15 @@ Most of these are not about Cobblemon: other versions can copy them.
   - `Uniform`, `ProgramManager`, `ShaderInstance`, `VertexBuffer`: only changes are sent to the graphics card.
   - `HudCache`: toasts and the party bar are drawn to a picture 20 times a second.
   - `ModelPart.Cube` and `BufferBuilder`: no objects, straight into the bytes. All shadows are one draw.
+  - `SingleQuadParticle`, `Particle`: none behind the camera, no objects, light once a tick.
+  - `ClientLevel.getSkyColor`, `FogRenderer`: the biomes around are asked 20 times a second, not three times for every picture. `User` remembers its id.
   - `WeightedBakedModel`: a table instead of a list search for each side of each block.
 - **Ticks**
   - `ClientLevel`: ambient particles skip air and don't look for the exact biome; far falling blocks and items aren't ticked.
   - `Level`: the height of a world is remembered.
 - **Everywhere**: `instanceof` and casts to interfaces are a binary search over ranges (`TagRegistry`, `WasmGCSupertypeFunctionGenerator` in `wasm-toolchain/teavm-eagler-patch`).
 - **Cobblemon** (`CobbleFast`, `KeyFrames`, `Formula`): spawn conditions, animation points and formulas are made ready once.
-- **World stalls**: `Level.updateNeighbourForOutputSignal` no longer waits for land that is still being made. The console says "Waited … ms for chunk" and who asked, whenever the world waits.
+- **World stalls**: `ServerGamePacketListenerImpl.landIsThere`: a player whose land is still being made isn't ticked and doesn't move, instead of stopping the whole world for 5 to 30 s. (His chunks still have to be asked for, or he waits forever: `ServerChunkCache.move`.) `NoiseBasedChunkGenerator.fillColumn`: raw land is made in 16 steps with pauses. `Level.updateNeighbourForOutputSignal` no longer waits for land that is still being made. The console says "Waited … ms for chunk" and who asked, whenever the world waits.
 
 To compare two builds use the test `same` (always the same land and the same flight). Worlds with random seeds differ too much.
 
