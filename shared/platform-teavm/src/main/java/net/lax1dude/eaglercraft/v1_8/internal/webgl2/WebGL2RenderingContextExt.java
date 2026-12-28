@@ -45,4 +45,8 @@ public interface WebGL2RenderingContextExt extends WebGL2RenderingContext {
 	@JSMethod("getActiveUniformBlockParameter")
 	int getActiveUniformBlockParameteri(org.teavm.jso.webgl.WebGLProgram program, int uniformBlockIndex, int pname);
 
+	/** A piece of a bigger array, without making an object for the piece. */
+	@JSMethod("bufferData")
+	void bufferData(int target, org.teavm.jso.typedarrays.Uint8Array data, int usage, int from, int length);
+
 }

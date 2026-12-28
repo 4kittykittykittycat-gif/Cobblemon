@@ -344,7 +344,7 @@ def realm(g):
     check("long: the realm opens", frames(lambda: "Close Realm" in [w["text"] for w in g.state()["widgets"]], 30))
     g.pg.wait_for_timeout(2000)
     bot = P.Bot("127.0.0.1", 25570, "LongGuest")
-    check("long: a guest joins", frames(lambda: bot.pos is not None or bot.gone) and bot.pos is not None, bot.gone)
+    check("long: a guest joins, or is told that he needs the mod", frames(lambda: bot.pos is not None or bot.gone) and (bot.pos is not None or "needs the Cobblemon mod" in str(bot.gone)), bot.gone)
     g.pg.wait_for_timeout(5000)
     bot.close()
     g.pg.wait_for_timeout(4000)

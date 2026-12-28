@@ -663,10 +663,39 @@ public class GLCore {
 		}
 	}
 
+	/** Memory that the browser can read too. Everything that is drawn goes through it, instead of through new arrays each time. */
+	private static final int OUTBOX_SIZE = 1 << 20;
+	private static ByteBuffer outbox;
+	private static Uint8Array outboxView;
+	private static org.teavm.interop.Address outboxAt;
+
+	private static void copy(byte[] a, int p, int n) {
+		org.teavm.interop.Address to = outboxAt;
+		int i = 0;
+		for (; i + 4 <= n; i += 4) {
+			to.add(i).putInt((a[p + i] & 255) | (a[p + i + 1] & 255) << 8 | (a[p + i + 2] & 255) << 16 | a[p + i + 3] << 24);
+		}
+		for (; i < n; i++) {
+			to.add(i).putByte(a[p + i]);
+		}
+	}
+
 	public static void glBufferData(int target, ByteBuffer data, int usage) {
 		Buf b = bound(target);
 		if (b != null) {
-			b.size = data.remaining();
+			int n = b.size = data.remaining();
+			if (n > 0 && n <= OUTBOX_SIZE && data.hasArray()) {
+				if (outbox == null) {
+					outbox = ByteBuffer.allocateDirect(OUTBOX_SIZE);
+				}
+				if (outboxView == null || outboxView.getLength() == 0) { // the browser's memory has grown: the old view is dead
+					outboxView = bytes(outbox);
+					outboxAt = org.teavm.interop.Address.fromInt(outboxView.getByteOffset());
+				}
+				copy(data.array(), data.arrayOffset() + data.position(), n);
+				gl().bufferData(target, outboxView, usage, 0, n);
+				return;
+			}
 			gl().bufferData(target, bytes(data), usage);
 		}
 	}

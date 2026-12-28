@@ -981,6 +981,20 @@ def t_lag(g):
     P.leave(g)
 
 
+def t_dims(g):
+    """What a picture costs in the Nether and in the End."""
+    g.menu()
+    P.new_world(g, "Dims")
+    for d, y in (("the_nether", 70), ("the_end", 80), ("overworld", 130)):
+        g.command(f"/execute in minecraft:{d} run tp @s 20 {y} 20")
+        g.pg.wait_for_timeout(25000)
+        s = Spikes(g, f"{d}, 25 s")
+        g.pg.wait_for_timeout(25000)
+        s.stop()
+        g.shot(d)
+    P.leave(g)
+
+
 class WorldTime:
     """What the world's thread does: asks Chrome directly (CDP=1), because Playwright can't talk to a worker."""
 
@@ -1142,4 +1156,4 @@ def t_tap(g):
     P.leave(g)
 
 
-TESTS = {"stall": t_stall, "tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
+TESTS = {"dims": t_dims, "stall": t_stall, "tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
