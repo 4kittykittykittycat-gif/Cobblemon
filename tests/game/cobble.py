@@ -851,6 +851,12 @@ def t_fossil(g):
             here = p
     check("Cobblemon: the machine works on a fossil", re.search(r"TimeLeft: [1-9]", a if not here else ask(g, f"/data get block {here} MultiblockStore", r"TimeLeft")), here)
     if here:
+        bad = 0
+        for i in range(12):  # once in six runs this failed
+            g.command(f"/data modify block {here} MultiblockStore.TimeLeft set value {6000 + i}")
+            g.pg.wait_for_timeout(400)
+            bad += any("unexpected" in line for line in g.state()["chat"][:1])
+        check("Cobblemon: the machine's data can be changed", bad == 0, bad)
         g.command(f"/data modify block {here} MultiblockStore.TimeLeft set value 60")
         g.pg.wait_for_timeout(8000)
         g.shot("grown")

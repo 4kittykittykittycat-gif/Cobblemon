@@ -334,6 +334,9 @@ if len(sys.argv) > 2:
 """ + inner + """	}
 
 	private ChunkAccess doFill("""))
+    # "An unexpected error occurred": the console tells which
+    edit("net/minecraft/commands/Commands.java", ("""			MutableComponent v9 = Component.literal(var15.getMessage() == null""", """			LOGGER.error("Command exception: /{}", v1, var15);
+			MutableComponent v9 = Component.literal(var15.getMessage() == null"""))
     # making land: these run for every block, and made an object for each walk through a list
     edit("net/minecraft/world/level/levelgen/SurfaceRules.java", ("""			for (SurfaceRules.SurfaceRule vw3 : this.rules) {
 				BlockState vw4 = vw3""", """			List<SurfaceRules.SurfaceRule> all = this.rules;
