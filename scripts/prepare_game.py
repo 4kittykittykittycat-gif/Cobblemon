@@ -5,7 +5,7 @@ Usage: python3 -I scripts/prepare_game.py <version> <cache dir> <output dir>
 
 Nothing this script produces may be committed: it is Mojang's code. See README.md.
 """
-import hashlib, json, os, re, shutil, struct, subprocess, sys, urllib.request, zipfile
+import time, hashlib, json, os, re, shutil, struct, subprocess, sys, urllib.request, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,7 +22,14 @@ def fetch(url, dest, sha1=None):
     if dest.exists() and (not sha1 or hashlib.sha1(dest.read_bytes()).hexdigest() == sha1):
         return dest
     print("download", url, flush=True)
-    data = urllib.request.urlopen(url, timeout=120).read()
+    data = b""
+    for i in range(6):  # Mojang's servers sometimes answer nonsense for a moment
+        try:
+            data = urllib.request.urlopen(url, timeout=120).read()
+            break
+        except OSError as e:
+            print("again:", e, flush=True)
+            time.sleep(5 * (i + 1))
     if sha1 and hashlib.sha1(data).hexdigest() != sha1:
         sys.exit(f"checksum mismatch: {url}")
     tmp = dest.with_suffix(dest.suffix + ".tmp")

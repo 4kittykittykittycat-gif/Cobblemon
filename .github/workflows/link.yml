@@ -26,11 +26,11 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[link]')
     runs-on: ubuntu-latest
     timeout-minutes: 330
-    # "tests: a b | c d" plays the two halves on two machines
+    # "tests: a b | c d" plays the two halves on two machines. "machines: 5" and "tests: a | b | c | d | e" on five
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(contains(github.event.head_commit.message || inputs.tests, ' | ') && '[1, 2]' || '[1]') }}
+        part: ${{ fromJSON(contains(github.event.head_commit.message, 'machines: 5') && '[1, 2, 3, 4, 5]' || contains(github.event.head_commit.message, 'machines: 3') && '[1, 2, 3]' || contains(github.event.head_commit.message || inputs.tests, ' | ') && '[1, 2]' || '[1]') }}
     steps:
       - uses: actions/checkout@v4
       - name: Which version
@@ -99,7 +99,7 @@ jobs:
           head -c 60000 test-out/readable.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: "test-pictures${{ matrix.part == 2 && '-2' || '' }}", path: test-out, retention-days: 7, if-no-files-found: ignore }
+        with: { name: "test-pictures${{ matrix.part }}", path: test-out, retention-days: 7, if-no-files-found: ignore }
       # On a public repo anybody can download what a run keeps, and the finished file has Mojang's game in it. So it is locked
       # with the public half of a key (.github/keys/builds.pem, or the one named like the branch). The other half is not on GitHub.
       - name: Lock the finished file
@@ -120,7 +120,7 @@ jobs:
       # pictures and, with [keep], the finished file. Locked like the dump: nobody else can open them
       - name: Hand over
         if: always()
-        env: { B: "${{ matrix.part == 2 && 'out2' || 'out' }}${{ github.ref_name != 'main' && '-full' || '' }}" }
+        env: { B: "out${{ matrix.part > 1 && matrix.part || '' }}${{ github.ref_name != 'main' && '-full' || '' }}" }
         run: |
           mkdir -p over up; cp -r test-out over/ 2>/dev/null || true
           [[ "${{ contains(github.event.head_commit.message, '[keep]') && matrix.part == 1 }}" == true ]] && cp web/dist/Eaglercraft-Online-*.html over/ || true

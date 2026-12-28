@@ -6,7 +6,7 @@ Writes <output>/assets and <output>/sounds. Music and records are left out (430 
 Sounds are packed smaller with ffmpeg when it is there (107 MB are too much for one page).
 Results are Mojang's files: never commit or publish them.
 """
-import hashlib, json, os, shutil, subprocess, sys, threading, urllib.request
+import hashlib, json, os, shutil, subprocess, sys, threading, time, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -14,11 +14,29 @@ ROOT = Path(__file__).resolve().parent.parent
 version, cache, game, out = sys.argv[1], *(Path(a).resolve() for a in sys.argv[2:5])
 meta = json.loads((cache / "dl" / f"{version}.json").read_text())
 index = meta["assetIndex"]
-data = urllib.request.urlopen(index["url"], timeout=60).read()
+data = b""
+for i in range(6):
+    try:
+        data = urllib.request.urlopen(index["url"], timeout=60).read()
+        break
+    except OSError as e:
+        print("again:", e, flush=True)
+        time.sleep(5 * (i + 1))
 if hashlib.sha1(data).hexdigest() != index["sha1"]:
     sys.exit("asset index checksum mismatch")
 objects = json.loads(data)["objects"]
 store = cache / "dl" / "objects"
+
+
+def fetch(url):
+    """Mojang's servers sometimes answer nonsense for a moment."""
+    for i in range(6):
+        try:
+            return urllib.request.urlopen(url, timeout=60).read()
+        except OSError as e:
+            print("again:", url, e, flush=True)
+            time.sleep(5 * (i + 1))
+    return urllib.request.urlopen(url, timeout=60).read()
 
 
 def wanted(name):
@@ -51,7 +69,7 @@ def get(item):
     name, o = item
     f = store / o["hash"]
     if not f.exists() or f.stat().st_size != o["size"]:
-        b = urllib.request.urlopen(f"https://resources.download.minecraft.net/{o['hash'][:2]}/{o['hash']}", timeout=60).read()
+        b = fetch(f"https://resources.download.minecraft.net/{o['hash'][:2]}/{o['hash']}")
         if hashlib.sha1(b).hexdigest() != o["hash"]:
             sys.exit("checksum mismatch: " + name)
         f.parent.mkdir(parents=True, exist_ok=True)
