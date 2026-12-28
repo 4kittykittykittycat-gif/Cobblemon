@@ -288,6 +288,28 @@ if len(sys.argv) > 2:
 	private int light;
 
 	protected int getLightColor(float v0) {"""))
+    # after a long teleport or when joining, the player's tick asked for land that was still being made, and the whole world stood still
+    # until it was there: 5 to 30 seconds, for everybody on a realm. He waits alone now. His own game waits for the land in the same way
+    edit("net/minecraft/server/network/ServerGamePacketListenerImpl.java", ("""		this.player.doTick();
+""", """		if (this.landIsThere()) {
+			this.player.doTick();
+		}
+"""), ("""	public void resetPosition() {
+""", """	private boolean landIsThere() {
+		net.minecraft.server.level.ServerChunkCache land = this.player.serverLevel().getChunkSource();
+		AABB box = this.player.getBoundingBox().inflate(2.0);
+		for (int x = Mth.floor(box.minX) >> 4; x <= Mth.floor(box.maxX) >> 4; x++) {
+			for (int z = Mth.floor(box.minZ) >> 4; z <= Mth.floor(box.maxZ) >> 4; z++) {
+				if (land.getChunkNow(x, z) == null) {
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
+	public void resetPosition() {
+"""))
     # making land: these run for every block, and made an object for each walk through a list
     edit("net/minecraft/world/level/levelgen/SurfaceRules.java", ("""			for (SurfaceRules.SurfaceRule vw3 : this.rules) {
 				BlockState vw4 = vw3""", """			List<SurfaceRules.SurfaceRule> all = this.rules;
@@ -381,6 +403,14 @@ if len(sys.argv) > 2:
 					}
 					v4 = this.getBlockState(v3);
 					if (v4.is(Blocks.COMPARATOR)) {"""),
+        ("""		return this.getChunk(v0, v1, ChunkStatus.FULL, false);
+	}
+""", """		if (this instanceof net.minecraft.server.level.ServerLevel s && s.getServer().isSameThread()) {
+			return s.getChunkSource().getChunkNow(v0, v1); // the same answer, but without waiting for land that is being made
+		}
+		return this.getChunk(v0, v1, ChunkStatus.FULL, false);
+	}
+"""),
         ("\tpublic void updateNeighbourForOutputSignal(BlockPos v0, Block v1) {", """	private boolean isReady(BlockPos p) {
 		return this.getChunkSource() instanceof net.minecraft.server.level.ServerChunkCache s ? s.getChunkNow(p.getX() >> 4, p.getZ() >> 4) != null : this.hasChunkAt(p);
 	}
