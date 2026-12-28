@@ -145,8 +145,8 @@ def meet(g, mon, level):
     g.until(mon + " to be there", lambda s: any(p["species"].lower() == mon for p in s["cobble"].get("world", [])), 30)
     one = "@e[type=cobblemon:pokemon,limit=1,sort=nearest]"
     g.command(f"/data merge entity {one} {{NoAI:1b}}")
-    for _ in range(4):
-        g.command(f"/execute at {one} run tp @p ~ ~ ~-2.2 facing entity {one} eyes")
+    for pitch in (31, 24, 36, 12):  # small ones, big ones
+        g.command(f"/execute at {one} run tp @p ~ ~ ~-2.2 0 {pitch}")
         g.pg.wait_for_timeout(1200)
         if g.state()["world"]["hit"] == "pokemon":
             return True
