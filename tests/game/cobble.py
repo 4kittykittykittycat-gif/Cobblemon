@@ -981,4 +981,25 @@ def t_lag(g):
     P.leave(g)
 
 
-TESTS = {"lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
+def t_zoo(g):
+    """What Pokemon cost: a floor without any, then with 30 of them in sight."""
+    g.menu()
+    floor(g, "Zoo")
+    g.command("/givepokemon pikachu level=20")
+    g.command(f"/tp @s {AT[0]}.5 {AT[1] + 2} {AT[2] - 9}.5 0 15")
+    g.pg.wait_for_timeout(15000)
+    s = Spikes(g, "an empty floor")
+    g.pg.wait_for_timeout(15000)
+    s.stop()
+    kinds = ("bulbasaur", "charizard", "blastoise", "pidgey", "rattata", "pikachu", "gengar", "onix", "snorlax", "eevee", "lucario", "garchomp", "gardevoir", "machop", "geodude")
+    for n, mon in enumerate(kinds * 2):
+        g.command(f"/pokespawnat {92 + n % 8 * 2} 200 {98 + n // 8 * 3} {mon} level=20")
+    g.pg.wait_for_timeout(8000)
+    s = Spikes(g, "30 Pokemon in sight")
+    g.pg.wait_for_timeout(30000)
+    s.stop()
+    g.shot("zoo")
+    P.leave(g)
+
+
+TESTS = {"zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
