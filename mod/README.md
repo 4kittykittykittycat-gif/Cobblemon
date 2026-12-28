@@ -9,3 +9,4 @@
 
 Not tried yet: Fabric, the mixins, anything with the game itself, Firefox.
 Showdown's output arrives after the call returns, not during it as in GraalJS. The new ShowdownService must queue it for the server's tick.
+

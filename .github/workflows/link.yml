@@ -88,7 +88,7 @@ jobs:
           only=$(sed -n 's/.*tests:\([a-z |]*\).*/\1/p' <<< "$MESSAGE" | head -1 | cut -d'|' -f${{ matrix.part }})
           # "tests: long long file" is the long test twice in a row, on the one file that players get
           [[ $only == *long* ]] && t=12600 || t=14000
-          # "tests: firefox cobble": the same tests in Firefox
+          # "tests: firefox cobble" runs the same tests in Firefox
           run=(python3 tests/game/play.py)
           if [[ $only == *firefox* ]]; then
             only=${only/firefox/}; python3 -m playwright install --with-deps firefox > /dev/null
