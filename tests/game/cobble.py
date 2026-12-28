@@ -685,4 +685,86 @@ def t_mods(g):
     P.leave(g)
 
 
-TESTS = {"mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
+def t_all(g):
+    """Every Pokemon there is: as a picture in the PC, and out in the world."""
+    check = P.check
+    g.menu()
+    floor(g, "All of them")
+    g.command("/givepokemon pikachu level=20")
+    g.until("the Pokemon in the party", lambda s: any(s["cobble"].get("party", [])), 30)
+    hit = place(g, "pc")
+    g.command("/giveallpokemon")
+    g.pg.wait_for_timeout(5000)
+    use(g)
+    s = g.until("the PC screen", lambda s: "PCGUI" in s["screen"], 60)
+    s = g.until("all of them in the PC", lambda s: s["cobble"]["pc"] > 600, 60)
+    n = s["cobble"]["pc"]
+    w, h = g.pg.viewport_size["width"] / s["scale"], g.pg.viewport_size["height"] / s["scale"]
+    x, y = (int(w) - 349) // 2, (int(h) - 205) // 2
+    g.pg.wait_for_timeout(3000)
+    for box in range((n + 29) // 30):
+        g.pg.wait_for_timeout(1200)
+        g.shot(f"box-{box + 1}")
+        press(g, x + 221 + 4, y + 17 + 5)
+    check("Cobblemon: every Pokemon's picture in the PC", g.state()["cobble"]["pc"] == n, n)
+    g.key("Escape")
+    g.screen("", 30)
+    seen = set()
+    for a in range(1, 1026, 41):
+        g.command(f"/tp @s {AT[0]}.5 {AT[1]} {AT[2] + 3}.5 180 10")
+        g.command(f"/spawnallpokemon {a} {a + 40}")
+        g.command(f"/tp @s {AT[0]}.5 {AT[1] + 3} {AT[2] - 8}.5 0 25")
+        for _ in range(4):
+            g.pg.wait_for_timeout(1500)
+            seen |= {p["species"] for p in g.state()["cobble"].get("world", [])}
+        g.shot(f"out-{a}")
+        g.command("/kill @e[type=cobblemon:pokemon]")
+        P.BEAT[0] = time.time()
+    check("Cobblemon: every Pokemon out in the world", len(seen) > 620, len(seen))
+    P.leave(g)
+
+
+def t_moves(g):
+    """Battles with all kinds of moves: their animations, sounds and particles, a level gained in between."""
+    check = P.check
+    g.menu()
+    floor(g, "Moves")
+    tap(g)
+    kinds = (("blastoise", "snorlax"), ("venusaur", "steelix"), ("gengar", "alakazam"), ("lucario", "blissey"), ("garchomp", "metagross"), ("gardevoir", "umbreon"), ("pikachu", "golem"), ("froslass", "dragonite"))
+    n = 0
+    for mine, wild in kinds:
+        g.command("/clearparty")
+        g.command(f"/givepokemon {mine} level=60")
+        g.until(mine, lambda s: any(p and p["species"].lower() == mine for p in s["cobble"].get("party", [])), 30)
+        fight_wild(g, wild, 55)
+        turns, end = 0, time.time() + 200
+        while time.time() < end and turns < 8:
+            s = g.state()
+            b = s["cobble"].get("battle")
+            if not b:
+                break
+            if b["choose"] and s["screen"] == "":
+                g.key("r"); g.pg.wait_for_timeout(800)
+            elif b["choose"] and "BattleGUI" in s["screen"]:
+                h = g.pg.viewport_size["height"] / s["scale"]
+                m = turns % 4 + 1
+                press(g, 12 + 45, h - 85 + 13)
+                press(g, 20 + 40 + (0 if m % 2 else 92 + 13), h - 84 + 12 + (24 + 5 if m > 2 else 0))
+                turns += 1
+                g.pg.wait_for_timeout(1500)
+                g.shot(f"{mine}-{turns}")
+            g.pg.wait_for_timeout(700)
+        n += turns > 0
+        print(f"     {mine} against {wild}: {turns} turns", flush=True)
+        g.command("/stopbattle @s")
+        g.pg.wait_for_timeout(1500)
+        if g.state()["screen"]:
+            g.key("Escape")
+        g.command("/kill @e[type=cobblemon:pokemon]")
+        P.BEAT[0] = time.time()
+    said(g)
+    check("Cobblemon: battles of all kinds", n == len(kinds), n)
+    P.leave(g)
+
+
+TESTS = {"all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
