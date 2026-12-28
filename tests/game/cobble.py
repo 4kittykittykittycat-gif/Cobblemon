@@ -581,6 +581,38 @@ def t_guest(g):
     print("     host:", g.state()["chat"][:4], flush=True)
     check("Cobblemon: and fight it to the end", not g.state()["cobble"].get("battle") and party(h)[0]["hp"] == 0, [party(g), party(h)])
     g.shot("after")
+    # and trade: the other half of the wheel
+    g.command("/healpokemon @a")
+    h.pg.wait_for_timeout(2000)
+    for a in (g, h):
+        a.key("r")
+        a.until("the wheel", lambda s: "InteractWheel" in s["screen"], 40)
+        a.pg.wait_for_timeout(700)
+        s = a.state()
+        press(a, a.pg.viewport_size["width"] / s["scale"] / 2 - 40, a.pg.viewport_size["height"] / s["scale"] / 2 - 40)
+        a.pg.wait_for_timeout(1500)
+    at_trade = {}
+    for a in (g, h):
+        s = a.until("the trade", lambda s: "TradeGUI" in s["screen"], 40)
+        at_trade[a] = ((int(a.pg.viewport_size["width"] / s["scale"]) - 293) // 2, (int(a.pg.viewport_size["height"] / s["scale"]) - 142) // 2)
+    for a in (g, h):
+        press(a, at_trade[a][0] + 9 + 12, at_trade[a][1] + 38 + 12)
+        a.pg.wait_for_timeout(1500)
+    g.pg.wait_for_timeout(3000)
+    g.shot("trade")
+    for a in (g, h):
+        press(a, at_trade[a][0] + 120 + 26, at_trade[a][1] + 119 + 7)
+        a.pg.wait_for_timeout(1000)
+    try:
+        g.until("the traded Pokemon", lambda s: party(g)[0]["species"] == "Magikarp", 30)
+    except TimeoutError as e:
+        print("    ", e, flush=True)
+    h.pg.wait_for_timeout(1500)
+    check("Cobblemon: two players trade", party(g)[0]["species"] == "Magikarp" and party(h)[0]["species"] == "Charizard", [party(g), party(h)])
+    g.shot("traded")
+    for a in (g, h):
+        if a.state()["screen"]:
+            a.key("Escape")
     P.leave(h)
     h.pg.context.close()
     P.leave(g)
@@ -774,4 +806,81 @@ def t_moves(g):
     P.leave(g)
 
 
-TESTS = {"all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
+def t_fossil(g):
+    """The fossil machine, built by hand: it takes a fossil and food, and a Pokemon comes out. Then the pasture."""
+    check = P.check
+    g.menu()
+    floor(g, "Fossils")
+    g.command("/givepokemon pikachu level=20")
+
+    def put(block, x, z, pitch, want):
+        g.command(f"/item replace entity @s weapon.mainhand with cobblemon:{block}")
+        g.command(f"/tp @s {x} 200 {z} 0 {pitch}")
+        g.until("the item in the hand", lambda s: any(block + " " in i for i in s["world"]["items"]), 30)
+        g.pg.wait_for_timeout(1500)
+        print("     onto", g.state()["world"]["hit"], flush=True)
+        use(g)
+        g.pg.wait_for_timeout(1500)
+
+    put("fossil_analyzer", 100.5, 97.5, 35, "")
+    at = g.state()["world"]["hit"]
+    print("     analyzer:", at, flush=True)
+    x, y, z = (int(n) for n in at.split(" ", 1)[1].split(","))
+    put("monitor", x + 0.5, z - 1.5, 14, "")  # on top of it
+    put("restoration_tank", x + 1.5, z - 2.0, 36, "")  # next to it
+    g.command(f"/tp @s {x}.5 200 {z - 2}.5 0 25")
+    g.pg.wait_for_timeout(1500)
+    g.shot("machine")
+    three = [ask(g, f"/execute if block {p} cobblemon:{b} run time query day", r"The time is") for p, b in ((f"{x} {y} {z}", "fossil_analyzer"), (f"{x} {y + 1} {z}", "monitor"), (f"{x + 1} {y} {z}", "restoration_tank"))]
+    check("Cobblemon: the fossil machine is built", all(three), three)
+    for item in ("cobblemon:helix_fossil", "minecraft:nether_star"):
+        g.command(f"/item replace entity @s weapon.mainhand with {item}")
+        g.pg.wait_for_timeout(2000)
+        use(g)
+        g.pg.wait_for_timeout(1500)
+    g.shot("fed")
+    here = ""
+    for p in (f"{x} {y} {z}", f"{x} {y + 1} {z}", f"{x + 1} {y} {z}"):
+        a = ask(g, f"/data get block {p} MultiblockStore", r"TimeLeft|no elements|not a block")
+        print("     ", p, a[:200], flush=True)
+        if "TimeLeft" in a:
+            here = p
+    check("Cobblemon: the machine works on a fossil", re.search(r"TimeLeft: [1-9]", a if not here else ask(g, f"/data get block {here} MultiblockStore", r"TimeLeft")), here)
+    if here:
+        g.command(f"/data modify block {here} MultiblockStore.TimeLeft set value 60")
+        g.pg.wait_for_timeout(8000)
+        g.shot("grown")
+        g.command("/item replace entity @s weapon.mainhand with cobblemon:poke_ball 5")
+        g.pg.wait_for_timeout(2000)
+        use(g)
+        try:
+            g.until("Omanyte", lambda s: any(p["species"] == "Omanyte" for p in party(g)), 20)
+        except TimeoutError as e:
+            print("    ", e, flush=True)
+        check("Cobblemon: a fossil becomes a Pokemon", any(p["species"] == "Omanyte" for p in party(g)), party(g))
+    # the pasture: a Pokemon of the PC walks around there
+    g.command("/clearparty @s")
+    for mon in ("bulbasaur", "charmander", "squirtle", "pikachu", "eevee", "mew", "lucario"):
+        g.command(f"/givepokemon {mon} level=20")
+        g.pg.wait_for_timeout(1000)
+    hit = place(g, "pasture")
+    check("Cobblemon: a pasture is placed", hit.startswith("pasture"), hit)
+    use(g)
+    s = g.until("the pasture's screen", lambda s: "PCGUI" in s["screen"], 30)
+    g.pg.wait_for_timeout(3000)
+    w, h = g.pg.viewport_size["width"] / s["scale"], g.pg.viewport_size["height"] / s["scale"]
+    press(g, (int(w) - 349) // 2 + 85 + 7 + 12, (int(h) - 205) // 2 + 27 + 11 + 12)
+    g.pg.wait_for_timeout(2500)
+    g.shot("pasture")
+    g.key("Escape")
+    g.screen("", 30)
+    try:
+        g.until("Lucario", lambda s: any(p["species"] == "Lucario" for p in s["cobble"].get("world", [])), 30)
+    except TimeoutError as e:
+        print("    ", e, flush=True)
+    check("Cobblemon: a Pokemon is in the pasture", any(p["species"] == "Lucario" for p in g.state()["cobble"].get("world", [])), g.state()["cobble"].get("world"))
+    g.shot("in-pasture")
+    P.leave(g)
+
+
+TESTS = {"fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
