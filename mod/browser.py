@@ -21,6 +21,17 @@ if len(sys.argv) > 2:
     # what our tests can see
     edit("net/minecraft/client/gui/components/TestView.java", ('b.append(",\\"chat\\":[");', 'b.append(",\\"cobble\\":").append(chromium.fabric.CobbleView.json());\n\t\tb.append(",\\"chat\\":[");'))
     edit("net/minecraft/client/Minecraft.java", ("\t\tClientPackSource v2 = new ClientPackSource(", "\t\tchromium.fabric.FabricStart.client(this.gameDirectory, this);\n\t\tClientPackSource v2 = new ClientPackSource("))
+    # the Mods list, next to Realms
+    edit("net/minecraft/client/gui/screens/TitleScreen.java", (""".bounds(this.width / 2 - 100, v0 + v1 * 2, 200, 20)
+					.tooltip(v4)
+					.build()
+			)
+			.active = v3;""", """.bounds(this.width / 2 - 100, v0 + v1 * 2, 98, 20)
+					.tooltip(v4)
+					.build()
+			)
+			.active = v3;
+		this.addRenderableWidget(Button.builder(Component.literal("Mods"), v0x -> this.minecraft.setScreen(new chromium.fabric.ModsScreen(this))).bounds(this.width / 2 + 2, v0 + v1 * 2, 98, 20).build());"""))
 else:
     # realms say in every list, also in our other versions, that they need the mod
     edit("eaglercraftonline/RealmHost.java", ("SharedConstants.getCurrentVersion().getName()", 'SharedConstants.getCurrentVersion().getName() + "-Cobblemon"'))

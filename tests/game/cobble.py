@@ -640,4 +640,48 @@ def t_fabric(g):
         srv.kill()
 
 
-TESTS = {"cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
+def t_mods(g):
+    """The Mods list and every entry in it, the key binds, a first look at every tab of the items."""
+    check = P.check
+    g.menu()
+    g.click("Mods")
+    s = g.screen("ModsScreen", 30)
+    g.pg.wait_for_timeout(1000)
+    n = 0
+    for y in range(6):
+        press(g, 60, 32 + 4 + 20 * y + 9)
+        g.shot(f"mod-{y}")
+        n += g.state()["screen"] == "ModsScreen"
+    check("Mods list: every entry can be clicked", n == 6, n)
+    g.click("Done")
+    g.screen("TitleScreen", 30)
+    floor(g, "Items")
+    g.key("e")
+    s = g.until("the items", lambda s: "CreativeMode" in s["screen"], 40)
+    g.pg.wait_for_timeout(1500)
+    g.shot("items")
+    # Fabric's button for the next page of tabs, then every tab
+    seen = set()
+    for page in range(3):
+        for i in range(14):
+            s = g.state()
+            top = i < 7
+            x = s["left"] + 13 + 27 * (i % 7)
+            y = s["top"] - 14 if top else s["top"] + 136 + 14
+            press(g, x, y)
+            s = g.state()
+            if "slots" in s:
+                first = tuple(t["item"] for t in s["slots"][:3])
+                if first not in seen:
+                    seen.add(first)
+                    if any("cobblemon" in str(t["item"]) or True for t in s["slots"][:1]):
+                        g.shot(f"tab-{page}-{i}")
+        s = g.state()
+        press(g, s["left"] + 195 - 16, s["top"] - 34)
+    print("     tabs:", [f[0] for f in seen], flush=True)
+    check("Cobblemon: its item tabs open", len(seen) > 12, len(seen))
+    g.key("Escape")
+    P.leave(g)
+
+
+TESTS = {"mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
