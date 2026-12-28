@@ -303,9 +303,9 @@ if len(sys.argv) > 2:
 	public Vec3 getSkyColor(Vec3 v0, float v1) {"""))
     edit("net/minecraft/client/renderer/FogRenderer.java", ("""			Vec3 v27 = CubicSampler.gaussianSampleVec3(
 				v26, (v3x""", """			long now = net.minecraft.Util.getMillis();
-			if (fog == null || fogIn != v2 || now - fogAt >= 50L || fogFrom.distanceToSqr(v26) > 4.0) {
+			if (fog == null || fogIn != System.identityHashCode(v2) || now - fogAt >= 50L || fogFrom.distanceToSqr(v26) > 4.0) {
 				fogAt = now;
-				fogIn = v2;
+				fogIn = System.identityHashCode(v2);
 				fogFrom = v26;
 				fog = CubicSampler.gaussianSampleVec3(
 				v26, (v3x"""), (""".value().getFogColor()), v24)
@@ -316,7 +316,7 @@ if len(sys.argv) > 2:
 			Vec3 v27 = fog;
 """), ("public class FogRenderer {\n", """public class FogRenderer {
 	private static Vec3 fog, fogFrom;
-	private static Object fogIn;
+	private static int fogIn;
 	private static long fogAt;
 """))
     # who am I: asked many times for every picture, and it read the id's text each time
