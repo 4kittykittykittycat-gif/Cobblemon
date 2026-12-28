@@ -23,6 +23,28 @@ public class Desk {
 		f.get(); O.println("DESK data " + (System.currentTimeMillis() - t) + " ms");
 		var sp = com.cobblemon.mod.common.api.pokemon.PokemonSpecies.INSTANCE; O.println("DESK species " + sp.getSpecies().size() + " implemented " + sp.getImplemented().size());
 		var p = sp.getByName("pikachu"); O.println("DESK pikachu " + p.getName() + " " + p.getBaseStats() + " " + p.getForms().size() + " forms, drops " + p.getDrops().getEntries());
+		models();
 		System.exit(0);
+	}
+	/** Every Pokemon's model, for every form and look, put together like the game does the first time it draws one. */
+	static void models() {
+		var type = net.minecraft.server.packs.PackType.CLIENT_RESOURCES;
+		var mod = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("cobblemon").get();
+		var pack = net.fabricmc.fabric.impl.resource.loader.ModNioResourcePack.create("cobblemon", mod, null, type, net.fabricmc.fabric.api.resource.ResourcePackActivationType.ALWAYS_ENABLED);
+		var rm = new net.minecraft.server.packs.resources.MultiPackResourceManager(type, List.of(pack));
+		com.cobblemon.mod.common.client.CobblemonClient.INSTANCE.reloadCodedAssets(rm);
+		var repo = com.cobblemon.mod.common.client.render.models.blockbench.repository.PokemonModelRepository.INSTANCE;
+		int ok = 0, bad = 0, none = 0; Set<String> why = new TreeSet<>();
+		for (var s : com.cobblemon.mod.common.api.pokemon.PokemonSpecies.INSTANCE.getImplemented()) {
+			var v = repo.getVariations().get(s.getResourceIdentifier());
+			if (v == null) { none++; why.add("no model: " + s.getName()); continue; }
+			Set<Set<String>> looks = new LinkedHashSet<>(); looks.add(Set.of());
+			for (var f : s.getForms()) looks.add(new HashSet<>(f.getAspects()));
+			for (var one : v.getVariations()) looks.add(new HashSet<>(one.getAspects()));
+			for (var l : looks) for (String extra : new String[] { "male", "female", "shiny" }) { Set<String> a = new HashSet<>(l); a.add(extra);
+				try { var m = v.getPoser(a); if (m.getPoses().isEmpty()) throw new IllegalStateException("no poses"); v.getTexture(a, 0F); v.getLayers(a); ok++; } catch (Throwable t) { bad++; why.add(s.getName() + " " + a + ": " + t); }
+			}
+		}
+		O.println("DESK models " + ok + " fine, " + bad + " broken, " + none + " missing"); for (String w : why) O.println("DESK   " + w);
 	}
 }
