@@ -158,6 +158,9 @@ if len(sys.argv) > 2:
 		}
 """, """		v2.setSamplers();
 """))
+    # all shadows in one go: each one ended the batch before it
+    edit("net/minecraft/client/renderer/RenderBuffers.java", ("\t\tput(v0, RenderType.waterMask());\n", "\t\tput(v0, RenderType.waterMask());\n\t\tput(v0, RenderType.entityShadow(new net.minecraft.resources.ResourceLocation(\"textures/misc/shadow.png\")));\n"))
+    edit("net/minecraft/client/renderer/LevelRenderer.java", ("\t\tv20.endBatch(RenderType.entitySmoothCutout(TextureAtlas.LOCATION_BLOCKS));\n", "\t\tv20.endBatch(RenderType.entitySmoothCutout(TextureAtlas.LOCATION_BLOCKS));\n\t\tv20.endBatch(RenderType.entityShadow(new net.minecraft.resources.ResourceLocation(\"textures/misc/shadow.png\")));\n"))
     # the points of a model: no objects for every corner, and straight into the buffer's bytes
     edit("net/minecraft/client/model/geom/ModelPart.java", ("""			Matrix4f vw8 = vw0.pose();
 			Matrix3f vw9 = vw0.normal();
