@@ -1037,9 +1037,12 @@ def t_dust(g):
     """Particles, each kind in its own place, and what hundreds of them cost."""
     g.menu()
     P.new_world(g, "Dust")
-    for c in ("/time set 6000", "/weather clear", "/gamerule doMobSpawning false", "/fill 90 199 90 110 199 115 stone", "/tp @s 100.5 200 96.5 0 5"):
+    for c in ("/time set 6000", "/weather clear", "/gamerule doMobSpawning false", "/tp @s 100.5 220 96.5 0 5"):
         g.command(c)
     g.pg.wait_for_timeout(15000)
+    for c in ("/fill 90 199 90 110 199 115 stone", "/tp @s 100.5 200 96.5 0 5"):
+        g.command(c)
+    g.pg.wait_for_timeout(3000)
     kinds = ("flame", "cloud", "heart", "cherry_leaves", "happy_villager", "campfire_cosy_smoke", "soul", "note", "end_rod")
     for i, k in enumerate(kinds):
         g.command(f"/particle minecraft:{k} {104 - i} 201.5 102 0.2 0.3 0.1 0.01 25")
