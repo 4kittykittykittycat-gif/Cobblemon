@@ -21,6 +21,18 @@ if len(sys.argv) > 2:
     # what our tests can see
     edit("net/minecraft/client/gui/components/TestView.java", ('b.append(",\\"chat\\":[");', 'b.append(",\\"cobble\\":").append(chromium.fabric.CobbleView.json());\n\t\tb.append(",\\"chat\\":[");'))
     edit("net/minecraft/client/Minecraft.java", ("\t\tClientPackSource v2 = new ClientPackSource(", "\t\tchromium.fabric.FabricStart.client(this.gameDirectory, this);\n\t\tClientPackSource v2 = new ClientPackSource("))
+    # with "Fast" graphics leaves are drawn without holes, and the holes in Cobblemon's leaves are black
+    edit("net/minecraft/client/renderer/ItemBlockRenderTypes.java", ("""		Block v1 = v0.getBlock();
+		if (v1 instanceof LeavesBlock) {
+			return renderCutout ? RenderType.cutoutMipped() : RenderType.solid();
+		} else {
+			RenderType v2 = TYPE_BY_BLOCK.get(v1);
+			return""", """		Block v1 = v0.getBlock();
+		if (v1 instanceof LeavesBlock && !TYPE_BY_BLOCK.containsKey(v1)) {
+			return renderCutout ? RenderType.cutoutMipped() : RenderType.solid();
+		} else {
+			RenderType v2 = TYPE_BY_BLOCK.get(v1);
+			return"""))
     # the Mods list, next to Realms
     edit("net/minecraft/client/gui/screens/TitleScreen.java", (""".bounds(this.width / 2 - 100, v0 + v1 * 2, 200, 20)
 					.tooltip(v4)

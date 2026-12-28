@@ -371,8 +371,8 @@ def t_evolve(g):
     check("Cobblemon: a rare candy gives a level", party(g)[0]["level"] == 15, party(g))
     if g.state()["screen"]:
         g.key("Escape")
-    g.command("/levelup 1")
-    g.command("/levelup 1")
+    g.command("/levelup @s 1")
+    g.command("/levelup @s 1")
     g.until("level 16", lambda s: party(g)[0]["level"] >= 16, 30)
     g.pg.wait_for_timeout(2500)
     print("     chat:", g.state()["chat"][:4], flush=True)
@@ -427,8 +427,10 @@ def t_grow(g):
     g.pg.wait_for_timeout(1000)
     use(g)
     g.pg.wait_for_timeout(2000)
-    a = ask(g, "/clear @s cobblemon:oran_berry 0", r"(?i)found \d+|no items")
-    check("Cobblemon: berries are picked", "ound" in a and "o items" not in a, a)
+    has = lambda what: [i for i in g.state()["world"]["items"] if what in i]
+    g.command("/tp @s 100.5 200 97.5 0 40")  # they lie on the floor
+    g.pg.wait_for_timeout(3000)
+    check("Cobblemon: berries are picked", has("oran_berry"), g.state()["world"]["items"])
     g.command("/setblock 102 201 98 cobblemon:red_apricorn[age=3,facing=south]")
     g.command("/tp @s 102.5 200 96.5 0 0")
     g.pg.wait_for_timeout(2500)
@@ -437,8 +439,7 @@ def t_grow(g):
     g.command("/tp @s 102.5 200 97.5 0 0")
     g.pg.wait_for_timeout(3000)
     g.shot("apricorn")
-    a = ask(g, "/clear @s cobblemon:red_apricorn 0", r"(?i)found \d+|no items")
-    check("Cobblemon: an apricorn is picked", "ound" in a and "o items" not in a, a)
+    check("Cobblemon: an apricorn is picked", has("red_apricorn"), g.state()["world"]["items"])
     a = ask(g, "/recipe give @s cobblemon:poke_ball", r"(?i)recipe")
     check("Cobblemon: its recipes are there", "nlocked" in a or "learned" in a, a)
     n = 0
