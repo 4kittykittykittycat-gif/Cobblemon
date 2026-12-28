@@ -240,6 +240,15 @@ if len(sys.argv) > 2:
     # leaves of the Nether's air and so on, 1300 times a tick: the exact edge between two biomes doesn't matter there. And the colour of
     # grass and water, the mean of 25 places: when only one biome is near, which is nearly always, it is asked for once
     edit("net/minecraft/client/multiplayer/ClientLevel.java",
+        ("""	public void tickNonPassenger(Entity v0) {
+""", """	public void tickNonPassenger(Entity v0) {
+		// new land is full of gravel that falls in caves, and of things lying there. Nobody sees them from this far
+		if ((v0 instanceof net.minecraft.world.entity.item.FallingBlockEntity || v0 instanceof net.minecraft.world.entity.item.ItemEntity)
+			&& this.minecraft.player != null && v0.distanceToSqr(this.minecraft.player) > 2304.0) {
+			v0.setOldPosAndRot();
+			return;
+		}
+"""),
         ("""			this.getBiome(v6)
 				.value()""", """			this.getNoiseBiome(v6.getX() >> 2, v6.getY() >> 2, v6.getZ() >> 2)
 				.value()"""),
