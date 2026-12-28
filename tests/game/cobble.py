@@ -1045,6 +1045,30 @@ def t_same(g):
     P.leave(g)
 
 
+def t_biomes(g):
+    """Places with a lot to draw, each while its land is still coming and after."""
+    import re
+    g.menu()
+    P.new_world(g, "Biomes")
+    for biome in ("swamp", "jungle", "lush_caves"):
+        a = ask(g, f"/locate biome minecraft:{biome}", r"is at \[(-?\d+), (~|-?\d+), (-?\d+)\]", 60)
+        if not a:
+            print("     no", biome, g.state()["chat"][:2], flush=True)
+            continue
+        x, y, z = re.search(r"is at \[(-?\d+), (~|-?\d+), (-?\d+)\]", str(a)).groups()
+        g.command(f"/tp @s {x} {y if biome == 'lush_caves' else 75} {z} 20 20")
+        g.pg.wait_for_timeout(8000)
+        s = Spikes(g, f"{biome}, land is coming, 20 s")
+        g.pg.wait_for_timeout(20000)
+        s.stop()
+        g.pg.wait_for_timeout(15000)
+        s = Spikes(g, f"{biome}, 20 s")
+        g.pg.wait_for_timeout(20000)
+        s.stop()
+        g.shot(biome)
+    P.leave(g)
+
+
 def t_dust(g):
     """Particles, each kind in its own place, and what hundreds of them cost."""
     g.menu()
@@ -1246,4 +1270,4 @@ def t_tap(g):
     P.leave(g)
 
 
-TESTS = {"dust": t_dust, "same": t_same, "dims": t_dims, "stall": t_stall, "tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
+TESTS = {"biomes": t_biomes, "dust": t_dust, "same": t_same, "dims": t_dims, "stall": t_stall, "tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
