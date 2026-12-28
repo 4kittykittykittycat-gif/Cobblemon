@@ -119,6 +119,8 @@ class Bot:
             self.gone = "the server wants a Mojang account"
         elif pid == 3:
             self.threshold = r.varint()
+        elif pid == 4:  # a mod's question. Like the game without mods: doesn't know it
+            self.send(2, varint(r.varint()) + b"\0")
         elif pid == 2:
             if PROTOCOL < 764:
                 self.state = "play"

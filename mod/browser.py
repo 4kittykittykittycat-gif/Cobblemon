@@ -24,6 +24,7 @@ if len(sys.argv) > 2:
     # what our tests can see
     edit("net/minecraft/client/gui/components/TestView.java", ('b.append(",\\"chat\\":[");', 'b.append(",\\"cobble\\":").append(chromium.fabric.CobbleView.json());\n\t\tb.append(",\\"chat\\":[");'))
     edit("net/minecraft/client/Minecraft.java", ("\t\tClientPackSource v2 = new ClientPackSource(", "\t\tchromium.fabric.FabricStart.client(this.gameDirectory, this);\n\t\tClientPackSource v2 = new ClientPackSource("))
+    edit("eaglercraftonline/RealmHostScreen.java", ("Any version can join, Java too: ", "Players need Cobblemon: "), ("Let friends on any version join this world", "Let friends with Cobblemon join this world"))
     # with "Fast" graphics leaves are drawn without holes, and the holes in Cobblemon's leaves are black
     edit("net/minecraft/client/renderer/ItemBlockRenderTypes.java", ("""		Block v1 = v0.getBlock();
 		if (v1 instanceof LeavesBlock) {
