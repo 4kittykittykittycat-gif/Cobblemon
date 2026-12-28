@@ -704,11 +704,16 @@ def t_all(g):
     w, h = g.pg.viewport_size["width"] / s["scale"], g.pg.viewport_size["height"] / s["scale"]
     x, y = (int(w) - 349) // 2, (int(h) - 205) // 2
     g.pg.wait_for_timeout(3000)
+    looks = set()
     for box in range((n + 29) // 30):
         g.pg.wait_for_timeout(1200)
         g.shot(f"box-{box + 1}")
-        press(g, x + 221 + 4, y + 17 + 5)
-    check("Cobblemon: every Pokemon's picture in the PC", g.state()["cobble"]["pc"] == n, n)
+        from PIL import Image
+        f = Image.open(P.OUT / f"{g.name}-{g.shots:02}-box-{box + 1}.png").convert("RGB")
+        a, b = g.point(s, x + 85 + 7, y + 27 + 11), g.point(s, x + 85 + 169, y + 27 + 146)
+        looks.add(f.crop((int(a[0]), int(a[1]), int(b[0]), int(b[1]))).resize((40, 34)).tobytes())
+        press(g, x + 221 + 2, y + 17 + 3)
+    check("Cobblemon: every Pokemon's picture in the PC", len(looks) == (n + 29) // 30, f"{n} Pokemon, {len(looks)} different boxes")
     g.key("Escape")
     g.screen("", 30)
     seen = set()
