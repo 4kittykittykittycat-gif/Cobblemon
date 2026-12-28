@@ -18,6 +18,8 @@ def edit(f, *pairs):
 
 if len(sys.argv) > 2:
     # Fabric starts the mods here, before the game reads its options and its files
+    # what our tests can see
+    edit("net/minecraft/client/gui/components/TestView.java", ('b.append(",\\"chat\\":[");', 'b.append(",\\"cobble\\":").append(chromium.fabric.CobbleView.json());\n\t\tb.append(",\\"chat\\":[");'))
     edit("net/minecraft/client/Minecraft.java", ("\t\tClientPackSource v2 = new ClientPackSource(", "\t\tchromium.fabric.FabricStart.client(this.gameDirectory, this);\n\t\tClientPackSource v2 = new ClientPackSource("))
 else:
     # realms say in every list, also in our other versions, that they need the mod

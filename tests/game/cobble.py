@@ -60,4 +60,138 @@ def t_cobble(g):
     P.leave(g)
 
 
-TESTS = {"cobble": t_cobble}
+def party(g):
+    return [p for p in g.state()["cobble"].get("party", []) if p]
+
+
+def press(g, gx, gy):
+    """Clicks a place of the screen, in the game's own units."""
+    s = g.state()
+    g.aim(*g.point(s, gx, gy))
+    g.pg.wait_for_timeout(150)
+    g.pg.mouse.down(); g.pg.wait_for_timeout(60); g.pg.mouse.up()
+    g.pg.wait_for_timeout(400)
+
+
+def t_starter(g):
+    """Choosing a starter with the mouse, like a new player. It is in the party, also after closing the world."""
+    check = P.check
+    g.menu()
+    P.new_world(g, "Starter")
+    g.pg.wait_for_timeout(6000)
+    s = g.state()
+    check("Cobblemon: the page got the world's species", s["cobble"].get("species", 0) > 900, s["cobble"].get("species"))
+    g.shot("new")
+    g.key("m")
+    s = g.until("the starter screen", lambda s: "Starter" in s["screen"], 40)
+    g.pg.wait_for_timeout(2500)
+    g.shot("choose")
+    print("    ", [(w["type"], w["text"]) for w in s["widgets"]][:20], flush=True)
+    b = next(w for w in s["widgets"] if "SelectionButton" in w["type"])
+    press(g, b["x"] + b["w"] / 2, b["y"] + b["h"] / 2)
+    s = g.until("a starter in the party", lambda s: any(s["cobble"].get("party", [])), 40)
+    first = party(g)[0]
+    check("Cobblemon: a starter is chosen", True, first)
+    g.pg.wait_for_timeout(2500)
+    g.shot("chosen")
+    g.key("m")
+    g.until("the summary", lambda s: "Summary" in s["screen"], 30)
+    g.pg.wait_for_timeout(2500)
+    g.shot("summary")
+    g.key("Escape")
+    g.screen("", 30)
+    P.leave(g)
+    P.open_world(g, "Starter")
+    g.pg.wait_for_timeout(6000)
+    now = party(g)
+    check("Cobblemon: the starter is still there after closing the world", now and now[0]["species"] == first["species"], now)
+    P.leave(g)
+
+
+def fight(g, wait=240):
+    """Chooses the first move until the battle is over. Returns how many turns."""
+    turns, end, shown = 0, time.time() + wait, False
+    while time.time() < end:
+        s = g.state()
+        b = s["cobble"].get("battle")
+        if not b:
+            return turns
+        if s["screen"] == "" and b["choose"]:
+            g.key("r")
+            g.pg.wait_for_timeout(800)
+            continue
+        if b["choose"] and "BattleGUI" in s["screen"]:
+            h = g.pg.viewport_size["height"] / s["scale"]
+            if not shown:
+                g.pg.wait_for_timeout(1500)
+                g.shot("battle-menu")
+            press(g, 12 + 45, h - 85 + 13)
+            if not shown:
+                g.shot("battle-moves")
+                shown = True
+            press(g, 20 + 40, h - 84 + 12)
+            turns += 1
+        g.pg.wait_for_timeout(700)
+    raise TimeoutError("the battle doesn't end: " + str(g.state()["cobble"]["battle"]))
+
+
+def meet(g, mon, level):
+    """A wild Pokemon two blocks in front of the player, who looks at it."""
+    g.command(f"/pokespawnat {AT[0]}.5 200 {AT[2]}.5 {mon} level={level}")
+    g.until(mon + " to be there", lambda s: any(p["species"].lower() == mon for p in s["cobble"].get("world", [])), 30)
+    for _ in range(12):
+        g.command(f"/execute as @e[type=cobblemon:pokemon,limit=1,sort=nearest] at @s run tp @p ~ ~ ~-3 0 12")
+        g.pg.wait_for_timeout(700)
+        if g.state()["world"]["hit"] == "pokemon":
+            return True
+    g.shot("not-in-front")
+    return False
+
+
+def t_battle(g):
+    """Wins, runs from and catches a wild Pokemon."""
+    check = P.check
+    g.menu()
+    floor(g, "Battle")
+    g.command("/givepokemon charizard level=50")
+    g.until("the Pokemon in the party", lambda s: any(s["cobble"].get("party", [])), 30)
+    before = party(g)[0]
+    print("     mine:", before, flush=True)
+    check("Cobblemon: a wild Pokemon stands in front", meet(g, "rattata", 40))
+    g.shot("wild")
+    g.key("r")
+    s = g.until("a battle", lambda s: s["cobble"].get("battle"), 40)
+    g.pg.wait_for_timeout(5000)
+    g.shot("battle")
+    print("     battle:", g.state()["cobble"]["battle"], flush=True)
+    turns = fight(g)
+    g.pg.wait_for_timeout(3000)
+    after = party(g)[0]
+    g.shot("won")
+    print("     chat:", g.state()["chat"][:12], flush=True)
+    check("Cobblemon: a battle is fought to the end", turns > 0, f"{turns} turns")
+    check("Cobblemon: winning gives experience", after["exp"] > before["exp"], f"{before['exp']} -> {after['exp']}, level {before['level']} -> {after['level']}")
+    # catching, in a battle
+    g.command("/give @s cobblemon:master_ball 5")
+    check("Cobblemon: a second one stands in front", meet(g, "pidgey", 5))
+    g.command("/execute as @e[type=cobblemon:pokemon,limit=1,sort=nearest] at @s run tp @p ~ ~ ~-4 0 8")
+    g.key("1")
+    g.pg.wait_for_timeout(500)
+    P.use(g)
+    for n in range(4):
+        g.pg.wait_for_timeout(1500)
+        g.shot(f"ball-{n}")
+    try:
+        g.until("the caught Pokemon", lambda s: len([p for p in s["cobble"].get("party", []) if p]) > 1, 40)
+    except TimeoutError as e:
+        print("    ", e, g.state()["chat"][:6], flush=True)
+    now = party(g)
+    check("Cobblemon: a thrown ball catches a Pokemon", len(now) > 1, now)
+    P.leave(g)
+    P.open_world(g, "Battle")
+    g.pg.wait_for_timeout(6000)
+    check("Cobblemon: the caught Pokemon is still there after closing the world", len(party(g)) == len(now), party(g))
+    P.leave(g)
+
+
+TESTS = {"cobble": t_cobble, "starter": t_starter, "battle": t_battle}
