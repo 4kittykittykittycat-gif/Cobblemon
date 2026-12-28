@@ -1071,8 +1071,12 @@ def t_tap(g):
             good += 1
         except TimeoutError as e:
             print("    ", e, flush=True)
+        g.pg.wait_for_timeout(1500)
+        if g.state()["screen"]:
+            g.key("r")  # closes the battle's screen
+            g.screen("", 20)
         g.command("/stopbattle @s")
-        g.pg.wait_for_timeout(1000)
+        g.pg.wait_for_timeout(1500)
         if g.state()["screen"]:
             g.key("Escape")
         g.command("/kill @e[type=cobblemon:pokemon]")
