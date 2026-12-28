@@ -1016,7 +1016,63 @@ class WorldTime:
             p = self.ask("Profiler.stop", {}, w).get("profile")
             if p and p.get("samples"):
                 P.Profile.write(p, f"{self.name}, worker {i}", self.at)
+                self.long_ticks(p)
         self.ws.close()
+
+    @staticmethod
+    def long_ticks(p, limit=250):
+        nodes = {n["id"]: n for n in p["nodes"]}
+        parent = {c: n["id"] for n in p["nodes"] for c in n.get("children", ())}
+        names = {}
+
+        def stack(n):
+            if n not in names:
+                out, k = [], n
+                while k is not None:
+                    out.append(nodes[k]["callFrame"]["functionName"])
+                    k = parent.get(k)
+                names[n] = out
+            return names[n]
+
+        ticks, now = [], None
+        for n, d in zip(p["samples"], p["timeDeltas"]):
+            st = stack(n)
+            if any("MinecraftServer::tickServer" in x for x in st):
+                now = now or []
+                now.append((n, d / 1000))
+            elif now and "(program)" not in st[0] and "garbage" not in st[0]:
+                ticks.append(now)
+                now = None
+        ticks.append(now or [])
+        long = sorted((t for t in ticks if sum(d for _, d in t) > limit), key=lambda t: -sum(d for _, d in t))
+        with open(P.OUT / "ticks.txt", "a") as f:
+            f.write(f"==== {len(ticks)} ticks, {len(long)} over {limit} ms\n")
+            print(f"     {len(ticks)} ticks, {len(long)} over {limit} ms: {[round(sum(d for _, d in t)) for t in long[:12]]}", flush=True)
+            for t in long[:6]:
+                whole = {}
+                for n, d in t:
+                    for x in set(stack(n)):
+                        whole[x] = whole.get(x, 0) + d
+                f.write(f"-- a tick of {sum(d for _, d in t):.0f} ms\n")
+                for x, d in sorted(whole.items(), key=lambda x: -x[1])[:70]:
+                    f.write(f"   {d:8.0f} ms  {x[:140]}\n")
+
+
+def t_stall(g):
+    """Ticks of the world that take too long, in ordinary play: walking around with Pokemon coming by themselves."""
+    g.menu()
+    P.new_world(g, "Stall")
+    g.pg.wait_for_timeout(20000)
+    for n in range(4):
+        w = WorldTime(f"half a minute of play, {n}")
+        g.pg.keyboard.down("w")
+        g.key(" ", 15000)
+        g.pg.keyboard.up("w")
+        g.pg.wait_for_timeout(15000)
+        w.stop()
+        g.move(g.mx + (200 if n % 2 else -200), g.my, steps=5)
+    print("     Pokemon:", len(g.state()["cobble"]["world"]), flush=True)
+    P.leave(g)
 
 
 def t_zoo(g):
@@ -1086,4 +1142,4 @@ def t_tap(g):
     P.leave(g)
 
 
-TESTS = {"tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
+TESTS = {"stall": t_stall, "tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
