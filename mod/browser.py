@@ -291,13 +291,20 @@ if len(sys.argv) > 2:
     # after a long teleport or when joining, the player's tick asked for land that was still being made, and the whole world stood still
     # until it was there: 5 to 30 seconds, for everybody on a realm. He waits alone now. His own game waits for the land in the same way
     edit("net/minecraft/server/network/ServerGamePacketListenerImpl.java", ("""		this.player.doTick();
-""", """		if (this.landIsThere()) {
+""", """		if (this.landIsThere(0.0, 0.0)) {
 			this.player.doTick();
 		}
-"""), ("""	public void resetPosition() {
-""", """	private boolean landIsThere() {
+"""), ("""						this.player.serverLevel().getChunkSource().move(this.player);
+					} else {
+						double v7""", """						this.player.serverLevel().getChunkSource().move(this.player);
+					} else if (!this.landIsThere(0.0, 0.0) || !this.landIsThere(v2 - this.player.getX(), v4 - this.player.getZ())) {
+						this.player.absMoveTo(this.player.getX(), this.player.getY(), this.player.getZ(), v5, v6);
+					} else {
+						double v7"""), ("""	public void resetPosition() {
+""", """	/** Around the player, or where he wants to go. */
+	private boolean landIsThere(double dx, double dz) {
 		net.minecraft.server.level.ServerChunkCache land = this.player.serverLevel().getChunkSource();
-		AABB box = this.player.getBoundingBox().inflate(2.0);
+		AABB box = this.player.getBoundingBox().inflate(2.0).move(dx, 0.0, dz);
 		for (int x = Mth.floor(box.minX) >> 4; x <= Mth.floor(box.maxX) >> 4; x++) {
 			for (int z = Mth.floor(box.minZ) >> 4; z <= Mth.floor(box.maxZ) >> 4; z++) {
 				if (land.getChunkNow(x, z) == null) {
