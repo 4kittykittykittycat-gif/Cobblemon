@@ -1033,6 +1033,28 @@ def t_same(g):
     P.leave(g)
 
 
+def t_dust(g):
+    """Particles, each kind in its own place, and what hundreds of them cost."""
+    g.menu()
+    P.new_world(g, "Dust")
+    for c in ("/time set 6000", "/weather clear", "/gamerule doMobSpawning false", "/fill 90 199 90 110 199 115 stone", "/tp @s 100.5 200 96.5 0 5"):
+        g.command(c)
+    g.pg.wait_for_timeout(15000)
+    kinds = ("flame", "cloud", "heart", "cherry_leaves", "happy_villager", "campfire_cosy_smoke", "soul", "note", "end_rod")
+    for i, k in enumerate(kinds):
+        g.command(f"/particle minecraft:{k} {104 - i} 201.5 102 0.2 0.3 0.1 0.01 25")
+    g.pg.wait_for_timeout(300)
+    g.shot("kinds")
+    g.pg.wait_for_timeout(20000)
+    for _ in range(3):
+        g.command("/particle minecraft:end_rod 100 202 104 4 2 4 0.01 800")
+    s = Spikes(g, "2400 particles")
+    g.pg.wait_for_timeout(2000)
+    s.stop()
+    g.shot("many")
+    P.leave(g)
+
+
 def t_dims(g):
     """What a picture costs in the Nether and in the End."""
     g.menu()
@@ -1208,4 +1230,4 @@ def t_tap(g):
     P.leave(g)
 
 
-TESTS = {"same": t_same, "dims": t_dims, "stall": t_stall, "tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
+TESTS = {"dust": t_dust, "same": t_same, "dims": t_dims, "stall": t_stall, "tap": t_tap, "zoo": t_zoo, "lag": t_lag, "fossil": t_fossil, "all": t_all, "moves": t_moves, "mods": t_mods, "cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}
