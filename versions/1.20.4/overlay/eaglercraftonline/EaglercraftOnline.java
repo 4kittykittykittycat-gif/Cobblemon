@@ -102,7 +102,7 @@ public final class EaglercraftOnline {
 			}
 		}
 		mc.noRender = !pageVisible(); // nobody can see it
-		GreenExecutor.sliceMillis = mc.level != null && mc.screen == null ? 5 : 12; // smooth while playing, fast while loading
+		GreenExecutor.sliceMillis = mc.level != null && mc.screen == null ? 3 : 12; // smooth while playing, fast while loading
 		RealmHost.frame(); // realm guests
 		WebLink.pumpAll(); // packets from servers and guests
 		if (testAsks()) {

@@ -220,6 +220,32 @@ if len(sys.argv) > 2:
 	}
 
 	void releaseRenderedBuffer() {"""))
+    # a full piece of land took up to 60 ms in one go, and the picture waited for it. It stops in the middle now
+    edit("net/minecraft/client/renderer/chunk/ChunkRenderDispatcher.java", ("""					for (BlockPos vww14 : BlockPos.betweenClosed(vww6, vww7)) {
+""", """					int blocks = 0;
+					for (BlockPos vww14 : BlockPos.betweenClosed(vww6, vww7)) {
+						if ((++blocks & 31) == 0) {
+							net.lax1dude.eaglercraft.v1_8.minecraft.GreenExecutor.breathe();
+						}
+"""))
+    # which of the pictures of a stone it is: a table instead of going through the list for each side of each block
+    edit("net/minecraft/client/resources/model/WeightedBakedModel.java", ("""		return WeightedRandom.getWeightedItem(this.list, Math.abs((int)v2.nextLong()) % this.totalWeight)
+""", """		if (this.totalWeight > 0 && this.totalWeight <= 1024) {
+			if (this.table == null) {
+				BakedModel[] t = new BakedModel[this.totalWeight];
+				int at = 0;
+				for (WeightedEntry.Wrapper<BakedModel> e : this.list) {
+					for (int i = e.getWeight().asInt(); i > 0; i--) {
+						t[at++] = e.getData();
+					}
+				}
+				this.table = t;
+			}
+			int n = Math.abs((int)v2.nextLong()) % this.totalWeight;
+			return this.table[Math.max(n, 0)].getQuads(v0, v1, v2);
+		}
+		return WeightedRandom.getWeightedItem(this.list, Math.abs((int)v2.nextLong()) % this.totalWeight)
+"""), ("	private final BakedModel wrapped;\n", "	private final BakedModel wrapped;\n	private BakedModel[] table;\n"))
     # the height of a world never changes, and it is asked for with every block
     # a berry bush at the edge of the land asks its neighbours every tick. "Has a chunk" is also true for one that is still being made,
     # and then the whole world waited for it, for seconds

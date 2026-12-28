@@ -80,7 +80,7 @@ public final class GreenExecutor extends AbstractExecutorService {
 			busy++;
 			this.counter++;
 		}
-		Thread t = new Thread(this::drain, this.name + "-" + this.counter);
+		Worker t = new Worker(this, this.name + "-" + this.counter);
 		t.setDaemon(true);
 		t.start();
 	}
@@ -102,9 +102,32 @@ public final class GreenExecutor extends AbstractExecutorService {
 		workedIn = round;
 	}
 
-	private void drain() {
+	private static final class Worker extends Thread {
+		private final GreenExecutor of;
+		private long until;
+
+		Worker(GreenExecutor of, String name) {
+			super(name);
+			this.of = of;
+		}
+
+		@Override
+		public void run() {
+			this.of.drain(this);
+		}
+	}
+
+	/** A long task calls this between two steps: hands the page back when its time is over. Does nothing outside of our threads. */
+	public static void breathe() {
+		if (Thread.currentThread() instanceof Worker w && EagRuntime.steadyTimeMillis() >= w.until) {
+			turn();
+			w.until = EagRuntime.steadyTimeMillis() + sliceMillis;
+		}
+	}
+
+	private void drain(Worker me) {
 		takeTurn();
-		long until = EagRuntime.steadyTimeMillis() + sliceMillis;
+		me.until = EagRuntime.steadyTimeMillis() + sliceMillis;
 		while (true) {
 			Runnable task;
 			synchronized (this.tasks) {
@@ -124,10 +147,10 @@ public final class GreenExecutor extends AbstractExecutorService {
 			}
 			done++;
 			worked += EagRuntime.steadyTimeMillis() - from; // with what it waited for
-			if (EagRuntime.steadyTimeMillis() >= until) {
+			if (EagRuntime.steadyTimeMillis() >= me.until) {
 				turn();
 				takeTurn();
-				until = EagRuntime.steadyTimeMillis() + sliceMillis;
+				me.until = EagRuntime.steadyTimeMillis() + sliceMillis;
 			}
 		}
 	}
