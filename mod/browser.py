@@ -543,7 +543,8 @@ if len(sys.argv) > 2:
 					.build()
 			)
 			.active = v3;
-		this.addRenderableWidget(Button.builder(Component.literal("Mods"), v0x -> this.minecraft.setScreen(new chromium.fabric.ModsScreen(this))).bounds(this.width / 2 + 2, v0 + v1 * 2, 98, 20).build());"""))
+		this.addRenderableWidget(Button.builder(Component.literal("Mods"), v0x -> this.minecraft.setScreen(new chromium.fabric.ModsScreen(this))).bounds(this.width / 2 + 2, v0 + v1 * 2, 98, 20).build());
+		chromium.fabric.SlowGraphics.tell(this.minecraft);"""))
 else:
     # realms say in every list, also in our other versions, that they need the mod
     edit("eaglercraftonline/RealmHost.java", ("SharedConstants.getCurrentVersion().getName()", 'SharedConstants.getCurrentVersion().getName() + "-Cobblemon"'))
