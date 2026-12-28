@@ -10,5 +10,10 @@ final class FabricFreeze {
 		BuiltInRegistries.bootStrap();
 		BlockInitTracker.postFreeze();
 		CreativeModeTabs.validate();
+		RealmGate.world();
+	}
+
+	static void client() {
+		RealmGate.client();
 	}
 }

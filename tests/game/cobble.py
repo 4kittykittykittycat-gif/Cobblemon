@@ -479,4 +479,165 @@ def t_wild(g):
     P.leave(g)
 
 
-TESTS = {"cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild}
+def second(g, name):
+    """Another player: the same game a second time, in a browser profile of its own."""
+    ctx = g.ctx.browser.new_context(viewport={"width": P.W, "height": P.H})
+    ctx.route(lambda u: not u.startswith(("http://127.0.0.1:", "ws://127.0.0.1:", "data:", "blob:", "file:")), lambda r: r.abort())
+    ctx.expose_function("__outside", lambda host: None)
+    ctx.add_init_script(P.SOCKETS)
+    ctx.add_init_script("localStorage.setItem('eaglercraftonline.wisp.url', 'ws://127.0.0.1:8124/'); localStorage.setItem('wispcraft_wispurl', 'ws://127.0.0.1:8124/');")
+    return P.Game(ctx, name)
+
+
+def join(h, name, address):
+    h.menu()
+    h.click("Multiplayer")
+    h.screen("JoinMultiplayerScreen", 60)
+    P.add_server(h, name, address)
+    h.pg.wait_for_timeout(5000)
+    h.shot("list")
+    h.click(name)
+    h.click("Join Server")
+    P.enter(h, 300)
+    h.pg.wait_for_timeout(4000)
+
+
+def t_guest(g):
+    """A realm: players without the mod are told what it needs. One with the mod joins, sees Pokemon, and battles the host."""
+    check = P.check
+    g.pg.add_init_script(P.HUB)
+    g.ctx.route("https://eaglercraft.online/api/realms", lambda r: r.fulfill(json={"realms": []}, headers={"Access-Control-Allow-Origin": "*"}))
+    g.pg.reload()
+    g.menu()
+    floor(g, "Cobble realm")
+    g.command("/givepokemon charizard level=50")
+    g.key("Escape")
+    g.screen("PauseScreen", 20)
+    g.click("Realms")
+    g.screen("RealmHostScreen", 20)
+    g.click("Private")
+    g.pg.wait_for_timeout(5000)
+    g.shot("realm")
+    b = P.Bot("127.0.0.1", 25570, "NoMods")
+    end = time.time() + 40
+    while time.time() < end and not b.gone:
+        g.pg.wait_for_timeout(200)
+    check("Cobblemon: a player without the mod is told to get it", b.gone and "needs the Cobblemon mod" in str(b.gone), b.gone)
+    for _ in range(3):
+        if g.state()["screen"]:
+            g.key("Escape")
+    h = second(g, "guest-two")
+    join(h, "The realm", "realm.example.com:25570")
+    check("Cobblemon: a player with the mod joins the realm", True)
+    h.command("/register secret123 secret123")
+    h.pg.wait_for_timeout(3000)
+    name, me = h.state()["name"], g.state()["name"]
+    g.command(f"/tp {name} {AT[0]}.5 200 {AT[2]}.5 180 0")
+    g.command(f"/tp @s {AT[0]}.5 200 {AT[2] - 3}.5 0 0")
+    g.command(f"/givepokemonother {name} magikarp level=5")
+    h.until("the guest's Pokemon", lambda s: any(s["cobble"].get("party", [])), 60)
+    g.command(f"/pokespawnat {AT[0] + 2} 200 {AT[2] - 1} pikachu level=20")
+    h.until("the Pokemon of the host's world", lambda s: s["cobble"].get("world"), 40)
+    check("Cobblemon: the guest has a party and sees the realm's Pokemon", True, h.state()["cobble"]["world"])
+    g.command("/kill @e[type=cobblemon:pokemon]")
+    h.pg.wait_for_timeout(3000)
+    h.shot("sees")
+    g.shot("host-sees-guest")
+
+    def challenge(a):
+        a.key("r")
+        s = a.until("the wheel", lambda s: "InteractWheel" in s["screen"], 40)
+        a.pg.wait_for_timeout(700)
+        a.shot("wheel")
+        w, ht = a.pg.viewport_size["width"] / s["scale"], a.pg.viewport_size["height"] / s["scale"]
+        press(a, w / 2 + 40, ht / 2 - 40)  # top right: battle
+        a.pg.wait_for_timeout(1500)
+
+    challenge(g)
+    print("     host:", g.state()["chat"][:2], "guest:", h.state()["chat"][:2], flush=True)
+    challenge(h)
+    for a in (g, h):
+        a.until("the battle", lambda s: s["cobble"].get("battle"), 60)
+    check("Cobblemon: two players start a battle", True, g.state()["cobble"]["battle"])
+    end, shown = time.time() + 300, False
+    while time.time() < end and (g.state()["cobble"].get("battle") or h.state()["cobble"].get("battle")):
+        for a in (g, h):
+            s = a.state()
+            b = s["cobble"].get("battle")
+            if not b or not b["choose"]:
+                continue
+            if s["screen"] == "":
+                a.key("r")
+                a.pg.wait_for_timeout(800)
+                continue
+            ht = a.pg.viewport_size["height"] / s["scale"]
+            press(a, 12 + 45, ht - 85 + 13)
+            if not shown:
+                a.shot("two-players")
+                shown = True
+            press(a, 20 + 40 + (92 + 13 if a is g else 0), ht - 84 + 12 + (24 + 5 if a is g else 0))
+        g.pg.wait_for_timeout(700)
+    g.pg.wait_for_timeout(3000)
+    print("     host:", g.state()["chat"][:4], flush=True)
+    check("Cobblemon: and fight it to the end", not g.state()["cobble"].get("battle") and party(h)[0]["hp"] == 0, [party(g), party(h)])
+    g.shot("after")
+    P.leave(h)
+    h.pg.context.close()
+    P.leave(g)
+
+
+def t_fabric(g):
+    """Joins a real Fabric server with the real Cobblemon."""
+    import subprocess
+    from pathlib import Path
+    check = P.check
+    d = Path("cache/fabric-server").resolve()
+    d.mkdir(parents=True, exist_ok=True)
+    out = open(P.OUT / "fabric-server.txt", "w")
+    srv = subprocess.Popen(["bash", "tests/game/fabric.sh", str(d)], stdout=out, stderr=subprocess.STDOUT)
+    log = d / "logs/latest.log"
+
+    def says(text, wait):
+        end = time.time() + wait
+        while time.time() < end:
+            if log.exists() and re.search(text, log.read_text(errors="replace")):
+                return True
+            g.pg.wait_for_timeout(1000)
+        return False
+
+    def do(command):
+        with open(d / "in", "w") as f:
+            f.write(command + "\n")
+        g.pg.wait_for_timeout(1000)
+
+    try:
+        g.pg.evaluate("localStorage.setItem('eaglercraftonline.wisp.url', 'ws://127.0.0.1:8124/'); localStorage.setItem('wispcraft_wispurl', 'ws://127.0.0.1:8124/');")
+        g.reload()
+        if not check("a real Fabric server with Cobblemon starts", says(r'For help, type "help"', 600)):
+            return
+        for c in ("gamerule doDaylightCycle false", "gamerule doPokemonSpawning false", "gamerule doMobSpawning false", "time set 2000", "forceload add 90 90 110 110", "fill 90 199 90 110 199 110 smooth_stone"):
+            do(c)
+        join(g, "Fabric", "fabric.example.com:25571")
+        check("Cobblemon: joins the real Fabric server", says("joined the game", 20))
+        name = re.findall(r"(\w+) joined the game", log.read_text(errors="replace"))[-1]
+        do(f"op {name}")
+        g.command(f"/tp @s {AT[0]}.5 {AT[1]} {AT[2] - 4}.5 0 15")
+        g.command("/givepokemon charizard level=50")
+        s = g.until("the Pokemon in the party", lambda s: any(s["cobble"].get("party", [])), 40)
+        check("Cobblemon: the real server's Pokemon are in the party", True, party(g))
+        check("Cobblemon: the real server's species", s["cobble"].get("species", 0) > 900, s["cobble"].get("species"))
+        before = party(g)[0]
+        fight_wild(g, "rattata", 30)
+        g.shot("fabric-battle")
+        turns = fight(g)
+        g.pg.wait_for_timeout(3000)
+        check("Cobblemon: a battle on the real server", turns > 0 and party(g)[0]["exp"] > before["exp"], party(g))
+        s = g.state()
+        check("Cobblemon: still connected", "world" in s, f"{s['fps']} fps")
+        P.leave(g)
+    finally:
+        subprocess.run(["pkill", "-9", "-f", "fabric-server|server.jar nogui"])
+        srv.kill()
+
+
+TESTS = {"cobble": t_cobble, "starter": t_starter, "battle": t_battle, "lose": t_lose, "pc": t_pc, "evolve": t_evolve, "grow": t_grow, "wild": t_wild, "guest": t_guest, "fabric": t_fabric}

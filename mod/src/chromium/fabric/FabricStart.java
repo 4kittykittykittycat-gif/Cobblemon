@@ -12,6 +12,7 @@ public final class FabricStart {
 
 	public static void client(File dir, Object minecraft) {
 		ChromiumFabric.startClient(dir, minecraft);
+		FabricFreeze.client();
 	}
 
 	public static void world() {

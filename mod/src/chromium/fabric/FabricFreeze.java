@@ -4,4 +4,7 @@ package chromium.fabric;
 final class FabricFreeze {
 	static void run() {
 	}
+
+	static void client() {
+	}
 }
