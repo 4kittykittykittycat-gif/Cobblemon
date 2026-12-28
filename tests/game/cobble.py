@@ -1000,10 +1000,20 @@ def t_same(g):
     P.enter(g)
     for c in ("/gamerule doMobSpawning false", "/gamerule doDaylightCycle false", "/gamerule doWeatherCycle false", "/time set 6000", "/kill @e[type=!player]"):
         g.command(c)
-    for _ in range(2):
-        g.key(" ", 60)
+    for _ in range(10):  # until he really flies: on the ground it is another picture, with other particles
+        for _ in range(2):
+            g.key(" ", 60)
+        g.pg.wait_for_timeout(700)
+        y = g.state()["world"]["y"]
+        g.pg.wait_for_timeout(1500)
+        if abs(g.state()["world"]["y"] - y) < 0.05:
+            break
+    g.key(" ", 400)
     g.command("/tp @s 200 120 200 45 30")
     g.pg.wait_for_timeout(60000)
+    w = g.state()["world"]
+    print(f"     at {w['x']:.0f} {w['y']:.1f} {w['z']:.0f}, {w['chunks']} chunks", flush=True)
+    g.shot("standing")
     s = Spikes(g, "same place, standing 20 s")
     g.pg.wait_for_timeout(20000)
     s.stop()
@@ -1011,6 +1021,8 @@ def t_same(g):
     g.pg.keyboard.down("w")
     g.pg.wait_for_timeout(60000)
     g.pg.keyboard.up("w")
+    w = g.state()["world"]
+    print(f"     at {w['x']:.0f} {w['y']:.1f} {w['z']:.0f}, {w['chunks']} chunks", flush=True)
     s.stop()
     g.pg.wait_for_timeout(30000)
     s = Spikes(g, "same place, 40 blocks change around the player")
