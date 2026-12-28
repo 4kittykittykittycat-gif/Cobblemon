@@ -25,12 +25,29 @@ public class KeepTypes {
 		// 2. final fields can be set by reflection in Java, TeaVM has no setter for them; and the calls go to Generics
 		int fields = 0, calls = 0, made = emptyConstructors();
 		reflected();
+		System.out.println("KeepTypes: " + touches() + " places that only set a class up");
 		for (ClassNode c : all.values()) {
 			if (!c.name.startsWith("kotlin/")) for (FieldNode f : c.fields) if ((f.access & Opcodes.ACC_FINAL) != 0 && (f.access & Opcodes.ACC_STATIC) == 0) { f.access &= ~Opcodes.ACC_FINAL; fields++; }
 			for (MethodNode m : c.methods) calls += calls(c, m);
 			ClassWriter w = new ClassWriter(0); c.accept(w); write(c.name, w.toByteArray());
 		}
 		System.out.println("KeepTypes: " + all.size() + " classes, " + fields + " fields opened, " + calls + " calls moved, " + anns + " annotations kept, " + made + " empty constructors added");
+	}
+
+	/** In Kotlin a line with only the name of an object sets it up (its game rules, its criteria). TeaVM drops a value that nobody uses, and
+	 * the setting up with it. So these lines become a call. */
+	static int touches() {
+		int n = 0; Set<String> need = new TreeSet<>();
+		for (ClassNode c : all.values()) if (c.name.startsWith("com/cobblemon/")) for (MethodNode m : c.methods) for (AbstractInsnNode i : m.instructions.toArray()) {
+			if (!(i instanceof FieldInsnNode f) || f.getOpcode() != Opcodes.GETSTATIC || mod(f.owner) == null || f.owner.equals(c.name)) continue;
+			AbstractInsnNode x = i.getNext(); while (x != null && x.getOpcode() < 0) x = x.getNext(); if (x == null) continue;
+			boolean unused = x.getOpcode() == Opcodes.POP;
+			if (x instanceof VarInsnNode v && v.getOpcode() == Opcodes.ASTORE) { unused = true; for (AbstractInsnNode k : m.instructions) if (k instanceof VarInsnNode w && w.var == v.var && w.getOpcode() == Opcodes.ALOAD) unused = false; }
+			if (!unused) continue;
+			m.instructions.insertBefore(i, new MethodInsnNode(Opcodes.INVOKESTATIC, f.owner, "cobble$setUp", "()V", (mod(f.owner).access & Opcodes.ACC_INTERFACE) != 0)); need.add(f.owner); n++;
+		}
+		for (String o : need) { MethodNode m = new MethodNode(Opcodes.ACC_PUBLIC | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC, "cobble$setUp", "()V", null, null); m.instructions.add(new InsnNode(Opcodes.RETURN)); mod(o).methods.add(m); System.out.println("KeepTypes: set up " + o); }
+		return n;
 	}
 
 	static ClassNode mod(String n) { return n != null && n.startsWith("com/cobblemon/") ? all.get(n) : null; }
