@@ -334,7 +334,6 @@ if len(sys.argv) > 2:
 """ + inner + """	}
 
 	private ChunkAccess doFill("""))
-    edit("net/minecraft/server/network/ServerGamePacketListenerImpl.java", ("this.server.getCommands().performCommand(", "System.setProperty(\"eo.debug\", v0.command().startsWith(\"data modify\") ? \"1\" : \"0\");\n\t\tthis.server.getCommands().performCommand("))
     # making land: these run for every block, and made an object for each walk through a list
     edit("net/minecraft/world/level/levelgen/SurfaceRules.java", ("""			for (SurfaceRules.SurfaceRule vw3 : this.rules) {
 				BlockState vw4 = vw3""", """			List<SurfaceRules.SurfaceRule> all = this.rules;

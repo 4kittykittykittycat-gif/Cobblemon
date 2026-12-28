@@ -46,6 +46,9 @@ Most of these are not about Cobblemon: other versions can copy them.
 
 To compare two builds use the test `same` (always the same land and the same flight). Worlds with random seeds differ too much.
 
+## Files
+`FileOutputStream` in the browser didn't empty a file before writing it again (`EaglerVirtualFilesystem.createAccessor`), in all our versions. A shorter text left the end of the old one behind it, and settings (`config/cobblemon/main.json`) could not be read any more. Fixed; `CobbleFast.json` still reads files from before.
+
 ## The same in Java, so not changed
 
 A Pokemon's health can be a little lower after reopening a world (it is read before its IVs). `/levelup 1` doesn't work, `/levelup @s 1` does.
