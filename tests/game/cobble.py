@@ -161,7 +161,8 @@ def meet(g, mon, level):
     """A wild Pokemon two blocks in front of the player, who looks at it."""
     g.command(f"/pokespawnat {AT[0]}.5 200 {AT[2]}.5 {mon} level={level}")
     g.until(mon + " to be there", lambda s: any(p["species"].lower() == mon for p in s["cobble"].get("world", [])), 30)
-    one = "@e[type=cobblemon:pokemon,limit=1,sort=nearest]"
+    # his own one may still be out after the last battle, and nearer
+    one = '@e[type=cobblemon:pokemon,limit=1,sort=nearest,nbt={Pokemon:{Species:"cobblemon:%s"}}]' % mon
     g.command(f"/data merge entity {one} {{NoAI:1b}}")
     for pitch in (31, 24, 36, 12):  # small ones, big ones
         g.command(f"/execute at {one} run tp @p ~ ~ ~-2.2 0 {pitch}")
