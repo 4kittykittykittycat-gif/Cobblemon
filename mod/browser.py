@@ -288,6 +288,18 @@ if len(sys.argv) > 2:
 	private int light;
 
 	protected int getLightColor(float v0) {"""))
+    # making land: these run for every block, and made an object for each walk through a list
+    edit("net/minecraft/world/level/levelgen/SurfaceRules.java", ("""			for (SurfaceRules.SurfaceRule vw3 : this.rules) {
+				BlockState vw4 = vw3""", """			List<SurfaceRules.SurfaceRule> all = this.rules;
+			for (int i = 0, n = all.size(); i < n; i++) {
+				BlockState vw4 = all.get(i)"""))
+    edit("net/minecraft/world/level/levelgen/material/MaterialRuleList.java", ("""		for (NoiseChunk.BlockStateFiller v1 : this.materialRuleList) {
+			BlockState v2 = v1""", """		List<NoiseChunk.BlockStateFiller> all = this.materialRuleList;
+		for (int i = 0, n = all.size(); i < n; i++) {
+			BlockState v2 = all.get(i)"""))
+    edit("net/minecraft/world/level/chunk/ChunkAccess.java", ("		return this.levelHeightAccessor.getMinBuildHeight();\n", "		return this.lowest;\n"), ("		return this.levelHeightAccessor.getHeight();\n", "		return this.high;\n"),
+        ("		this.levelHeightAccessor = v2;\n", "		this.levelHeightAccessor = v2;\n		this.lowest = v2.getMinBuildHeight();\n		this.high = v2.getHeight();\n"),
+        ("	protected final LevelHeightAccessor levelHeightAccessor;\n", "	protected final LevelHeightAccessor levelHeightAccessor;\n	private final int lowest, high;\n"))
     # the colour of the sky and of the fog: 648 biomes looked up for every picture. It changes slowly: 20 times a second is enough
     edit("net/minecraft/client/multiplayer/ClientLevel.java", ("""		Vec3 v5 = CubicSampler.gaussianSampleVec3(v3, (v1x, v2x, v3x) -> Vec3.fromRGB24(v4.getNoiseBiomeAtQuart(v1x, v2x, v3x).value().getSkyColor()));
 """, """		long now = net.minecraft.Util.getMillis();
