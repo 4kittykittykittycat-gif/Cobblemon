@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: ${{ fromJSON(contains(github.event.head_commit.message, 'machines: 5') && '[1, 2, 3, 4, 5]' || contains(github.event.head_commit.message, 'machines: 3') && '[1, 2, 3]' || contains(github.event.head_commit.message || inputs.tests, ' | ') && '[1, 2]' || '[1]') }}
+        part: "${{ fromJSON(contains(github.event.head_commit.message, 'machines: 5') && '[1, 2, 3, 4, 5]' || contains(github.event.head_commit.message, 'machines: 3') && '[1, 2, 3]' || contains(github.event.head_commit.message || inputs.tests, ' | ') && '[1, 2]' || '[1]') }}"
     steps:
       - uses: actions/checkout@v4
       - name: Which version
