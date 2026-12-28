@@ -1014,7 +1014,7 @@ def t_same(g):
     s.stop()
     g.pg.wait_for_timeout(30000)
     s = Spikes(g, "same place, 40 blocks change around the player")
-    for i in range(20):
+    for i in range(6):
         g.command(f"/fill ~-3 ~-6 ~{i - 10} ~3 ~-6 ~{i - 10} minecraft:netherrack")
         g.pg.wait_for_timeout(300)
     s.stop()

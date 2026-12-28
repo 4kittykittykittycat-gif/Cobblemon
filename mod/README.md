@@ -26,6 +26,24 @@ Battles run in the original Showdown, made into one script by `showdown/bundle.j
 | Game rule was null | TeaVM drops a Kotlin line with only an object's name, and the object's setting up with it: `touches()` |
 | Crash with Blastoise or a Substitute | Their models are JSON that Gson fills in, and the list of classes had left them out: `posed()` |
 
+## What makes it quick
+Most of these are not about Cobblemon: other versions can copy them.
+- **Pictures**
+  - `GreenExecutor.breathe`: building a piece of land pauses in the middle, so the next picture doesn't wait for it.
+  - `GLCore.glBufferData`: vertices go through one shared piece of memory instead of new arrays each time.
+  - `Uniform`, `ProgramManager`, `ShaderInstance`, `VertexBuffer`: only changes are sent to the graphics card.
+  - `HudCache`: toasts and the party bar are drawn to a picture 20 times a second.
+  - `ModelPart.Cube` and `BufferBuilder`: no objects, straight into the bytes. All shadows are one draw.
+  - `WeightedBakedModel`: a table instead of a list search for each side of each block.
+- **Ticks**
+  - `ClientLevel`: ambient particles skip air and don't look for the exact biome; far falling blocks and items aren't ticked.
+  - `Level`: the height of a world is remembered.
+- **Everywhere**: `instanceof` and casts to interfaces are a binary search over ranges (`TagRegistry`, `WasmGCSupertypeFunctionGenerator` in `wasm-toolchain/teavm-eagler-patch`).
+- **Cobblemon** (`CobbleFast`, `KeyFrames`, `Formula`): spawn conditions, animation points and formulas are made ready once.
+- **World stalls**: `Level.updateNeighbourForOutputSignal` no longer waits for land that is still being made. The console says "Waited … ms for chunk" and who asked, whenever the world waits.
+
+To compare two builds use the test `same` (always the same land and the same flight). Worlds with random seeds differ too much.
+
 ## The same in Java, so not changed
 
 A Pokemon's health can be a little lower after reopening a world (it is read before its IVs). `/levelup 1` doesn't work, `/levelup @s 1` does.
