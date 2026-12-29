@@ -128,3 +128,214 @@ Whole classes of our own go in `versions/1.20.4/overlay`.
 - `SoundEngineExecutor`: `join()` can deadlock.
 - `LocateCommand` and worldgen must hand the page back regularly.
 - Named groups in `FileUtil`'s regex don't work.
+
+Dec 28: B-1300 (held keys) is fixed in every version, branches held-12111, held-1218, held-121, held-120, held-119, held-117, held-114 (1.14.4), and held-keys in chromium-create and Cobblemon.
+
+```
+Held-key fix (B-1300), 2026-12-28
+
+Eaglercraft-Online-1.21-U2.html
+  build:   U2 68d48ebd (run 52426856814)
+  SHA-256: 846a2d78045a6bf6cbccf564c4ad218a1f89b4ed2f7355536e326075fac58a1e
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.21.1-U3.html
+  build:   U3 68d48ebd (run 52426861661)
+  SHA-256: feac5801a65d06a641ec01211002aa615fb0cecaba978c954fe146e645d6cdc1
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.21.2-U3.html
+  build:   U3 68d48ebd (run 52426866906)
+  SHA-256: bcc9217928034a8bda9ac75b1f577c36ef9da6f8e9af5f5b310e1515a65eedcd
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.21.3-U2.html
+  build:   U2 68d48ebd (run 52426871856)
+  SHA-256: 9c1e52b066181894ec034f555c7e2af2734f7114cfd77172538bdc1d8409c8b8
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.21.4-U3.html
+  build:   U3 68d48ebd (run 52426876990)
+  SHA-256: 22babf6855ba07e74a38954e1260d05069beea4d849eec83a521c26be15b4b02
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.21.5-U2.html
+  build:   U2 c9944719 (run 52426831798)
+  SHA-256: 963426b75b5202e836fbf7ef68933f5f3600d4c1286be2f13773492bbfb63fd7
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.21.6-U2.html
+  build:   U2 46188f6b (run 52433200848)
+  SHA-256: ac19588d80e74e0ed1ec282197e5d15fa6907c6cb87815333ef306349b142a8a
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.21.7-U3.html
+  build:   U3 46188f6b (run 52433203359)
+  SHA-256: 04d507cdc910e0eb216618437d6190ec591884304acd0519f84149cf0da8e861
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.21.8-U3.html
+  build:   U3 46188f6b (run 52433205977)
+  SHA-256: ac5462d5f9e8c3407cf44c77adfe91904a585755ec9ae0b4a55ab10448b223be
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.21.9-U2.html
+  build:   U2 9e0d253a (run 52433208385)
+  SHA-256: 9b181c29fc335100ac1174e8ff3e08975e79e0377c699929b25b0f8c5cb3585f
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.21.10-U2.html
+  build:   U2 9e0d253a (run 52433210703)
+  SHA-256: 1ed2adc0215bda69aea78666e5e809d7db69e841853a9471ccb20c1768136987
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.21.11-U2.html
+  build:   U2 9e0d253a (run 52433213065)
+  SHA-256: 256988726d753ba4f173bc7209c9a683ad479acecd4b5bd94336acfece45f19a
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.20-U4.html
+  build:   U4 729bb4dd (run 52426885986)
+  SHA-256: fcbc7caca3aeb4cb4e706772b0252e4fc13cfff601217571ef5a814c25a77119
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.20.1-U6.html
+  build:   U6 729bb4dd (run 52426892010)
+  SHA-256: 6d1e1e24cf2d8647da89c650da922849137590f1886396d6eab35ca8ec9a25b0
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.20.2-U4.html
+  build:   U4 729bb4dd (run 52426898126)
+  SHA-256: 3bd4cafc74343608de42fa1341bc095da1a432e75a7c055357bd2743ef6e47f3
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.20.3-U6.html
+  build:   U6 729bb4dd (run 52426904203)
+  SHA-256: d45b74791f11db09f583a9d76fcb612c42eeda43d9915b94a02060990496ccdf
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.20.4-U6.html
+  build:   U6 729bb4dd (run 52428318973)
+  SHA-256: 7a34533f5fb95f4b2f2a30b74b22f84c413ac17cdb35d745288742e3cdf8ba1f
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.20.5-U3.html
+  build:   U3 729bb4dd (run 52426909982)
+  SHA-256: 132928bcc0aebf91e39832b5a632862d6208d91fc5e2aa0696e17ae1e5834d40
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.20.6-U3.html
+  build:   U3 729bb4dd (run 52426916537)
+  SHA-256: 3b596e0c3689f8c4bb0e5b7127ef2c320f6e9cced12fbc94239a9e9859eab113
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.19-U2.html
+  build:   U2 6fda9c6c (run 52426926404)
+  SHA-256: 8af8169ee9818b6cb46f58a334ce75947244e2b8071de955ebcbcf45fd1d54b1
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.19.1-U2.html
+  build:   U2 6fda9c6c (run 52426932176)
+  SHA-256: 89766257237354ee26f7e5dd219b7efde34a30863c6d81e446bd996b2f7a8c09
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.19.2-U2.html
+  build:   U2 6fda9c6c (run 52426937809)
+  SHA-256: d97b6fb66a2298218825434364a8069bd362bfb2997061bd8790df580bcdbb57
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.19.3-U2.html
+  build:   U2 6fda9c6c (run 52426943489)
+  SHA-256: 7199172a7d202c7eb7eb3c306dd38c6a1655f4ba0310f328289be0d3d36fe0f4
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.19.4-U2.html
+  build:   U2 6fda9c6c (run 52426949161)
+  SHA-256: 3eaab3322888ce981e8b59e32e273c6d2a92c1cbf911c2bae76d92fa1c180e97
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.18-U2.html
+  build:   U2 6fda9c6c (run 52426954773)
+  SHA-256: 59ff12e47d401b989301b9896e146649b9f081c51c33a039a340bb62b925c2a7
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.18.1-U2.html
+  build:   U2 6fda9c6c (run 52426960406)
+  SHA-256: efc457300c61aa57faa53e9eeb5a01db0ac1386137fa307fc978018f61733879
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.18.2-U2.html
+  build:   U2 6fda9c6c (run 52426965724)
+  SHA-256: 8292d3067c1abbbe03cb36b5db6e5ba9d39c50789aaca16e24ef640fc4bb0656
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.17-U3.html
+  build:   U3 5c5a5c27 (run 52427019797)
+  SHA-256: 75b70907dabad849dc8099994eb8a5d701837a17a4267c926aa26a3a1a7dc25e
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.17.1-U3.html
+  build:   U3 5c5a5c27 (run 52427024401)
+  SHA-256: 1d6e75e82b4ff02672e9caed66dc376cb7cb099133d5dbcd9718d7026695bb7e
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.16-U2.html
+  build:   U2 5c5a5c27 (run 52426987041)
+  SHA-256: 10ee11fe226193714f0d4e0c9a5426a44df99297ef18a883ae4f6e9f783a1d67
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.16.1-U3.html
+  build:   U3 5c5a5c27 (run 52426992295)
+  SHA-256: 6a6e4f8e909b80d97501354981f7fb37748474a65d6a02d791c02054f4999d95
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.16.2-U2.html
+  build:   U2 5c5a5c27 (run 52426997518)
+  SHA-256: 9cf6c9eb86b2b902e7d8077764965100706585816fd7e6b41be295c42c336498
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.16.3-U2.html
+  build:   U2 5c5a5c27 (run 52427002881)
+  SHA-256: 0202500e6e662d94890414366b3af4dda14286bd99af372d9ce1dcb4c0947134
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.16.4-U3.html
+  build:   U3 5c5a5c27 (run 52427008425)
+  SHA-256: 325ddbb288e87cbf6165088917d222e66f9ca07c78e55c1d918f77b2f989bc45
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.16.5-U3.html
+  build:   U3 5c5a5c27 (run 52427013724)
+  SHA-256: 8055fb4166938fea301485556ce51a3a895206f97a5ff6a1a2c20f94620425be
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.15-U2.html
+  build:   U2 04118d90 (run 52424377678)
+  SHA-256: 322625fac75fa6c2b04ef3a75e11b5175073e32d685f986d07e815534ae280e5
+  tests:   PASS, input test 66 of 66, all checks 68 of 68
+
+Eaglercraft-Online-1.15.1-U2.html
+  build:   U2 5c5a5c27 (run 52426975870)
+  SHA-256: 3324577ba4a5a16f55dd7ff400c3ceec96dcb5a3471695c9f6f59f9d6c9a9cc1
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.15.2-U2.html
+  build:   U2 5c5a5c27 (run 52426981211)
+  SHA-256: 745a587fe4bf6717d7788db5fbdbf11970cd1d9686a0f33fa0bddf4ce4d0816c
+  tests:   PASS, input test 66 of 66, all checks 115 of 115
+
+Eaglercraft-Online-1.14.4-U30.html
+  build:   U30 (run 52424795325)
+  SHA-256: 5d2ec418fb8d49735165eb26ab8c942b14fe8f93cf6c985306e2ca6bcf3a1e11
+  tests:   PASS, input test 64 of 64, all checks 64 of 64
+
+Eaglercraft-Online-1.20.1-Create-U5.html
+  build:   U5 4bd7ae90 (run 52433215330)
+  SHA-256: c6e88934bfddfefe8fae52384fc1f81c472c9a5181cd940c5a69c5d8b9440c40
+  tests:   PASS, input test 65 of 65, all checks 122 of 122
+
+Eaglercraft-Online-1.20.1-Cobblemon-U2.html
+  build:   U2 872a088a (run 52440870741)
+  SHA-256: 8e3ae369573023fd46828b5710f0760dc3cbf404a2f185c621ca55d87e872103
+  tests:   PASS, input test 65 of 65, all checks 126 of 126
+```
