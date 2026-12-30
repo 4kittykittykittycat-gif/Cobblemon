@@ -339,3 +339,298 @@ Eaglercraft-Online-1.20.1-Cobblemon-U2.html
   SHA-256: 8e3ae369573023fd46828b5710f0760dc3cbf404a2f185c621ca55d87e872103
   tests:   PASS, input test 65 of 65, all checks 126 of 126
 ```
+
+Dec 29: B-1301, B-1302, B-1303 in every version. scripts/finished: how page scripts get into finished files (1.8.8, 1.12.2, 26.2, 26.4), and the join of a real server.
+
+```
+V1 launcher builds, 2026-12-29: held keys (B-1300), Eaglercraft login and wss:// (B-1301), server list (B-1302), region reconnect (B-1303)
+The page scripts were refreshed after most GitHub tests; the tries on play.goofysmp.com were made with exactly these files.
+
+Eaglercraft-Online-1.21-U3.html
+  build:   U3 b613b6c3 (run 52627692987)
+  SHA-256: c49f58a2c9f059e969deaa2892626822fc2c259bb158c276416a0fb98985806f
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.21.1-U4.html
+  build:   U4 b613b6c3 (run 52627699095)
+  SHA-256: fa00becfd547dc90a75bc06b8958b7358c9e1b9d3465f861d2810a00f2756d0d
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.21.2-U4.html
+  build:   U4 b613b6c3 (run 52627705198)
+  SHA-256: 9b7d59384b583d5723ebc72944776095ab33ac344aaa3a2a1824573e98af1913
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.21.3-U3.html
+  build:   U3 b613b6c3 (run 52627711090)
+  SHA-256: e4422d0c5a551e9fc0529ac339eb563a3d27bfeb4f9464a0cf71a69d1e4f4d9e
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.21.4-U4.html
+  build:   U4 b613b6c3 (run 52627717186)
+  SHA-256: 561fe4a3daa4c86d20a39a70eb14c2bb24b678dcbcd261723012763dca8bc334
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.21.5-U3.html
+  build:   U3 754288e7 (run 52627667705)
+  SHA-256: 106e6290a2c3be2ebe3d997ff54b674a6742b5ca712a3e5cdaf328e9c0eba9bf
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.21.6-U3.html
+  build:   U3 754288e7 (run 52627673644)
+  SHA-256: c6503a3b9fd5c76610203e3388c1d2e57ea5cd5cbcbb9e085aa3da4b48e5d0f8
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.21.7-U5.html
+  build:   U5 24a79c72 (run 52633614709)
+  SHA-256: ad1a092641a5dedcee382745c6a5ecaff8eb0cc0a9a77bda34371510284a89f3
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.21.8-U4.html
+  build:   U4 754288e7 (run 52627686073)
+  SHA-256: 157cc489d990e41f06c5e3670a537325f43c3554094cbd82c2ef507f5f55293a
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.21.9-U3.html
+  build:   U3 c9fef95b (run 52634572488)
+  SHA-256: 7b145daef4fe04669e14cd78d814c5995ba46e7b4b97c4e8956f4037f84d1490
+  tests:   124 of 125 on GitHub: the server list drew 7 pictures a second there, 10 wanted (no graphics card). Repeated on this file: 11, PASS, server test 14 of 14
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.21.10-U3.html
+  build:   U3 02c81d1b (run 52627661558)
+  SHA-256: 4fe760052da153c4cd38cd17308075adef1cb1c17cfed8554b5c24b1f26ea89d
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.21.11-U3.html
+  build:   U3 02c81d1b (run 52627637792)
+  SHA-256: 311e8b93ffce314f0086e312ae4b1b4434e12f46edfb98d7f78ca24c1bbe8c42
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.20-U5.html
+  build:   U5 7aa079e2 (run 52627723375)
+  SHA-256: b6924196eebe0920c4535f16a1ea77a78f7b9be07086ed83d7426fc7cf677faa
+  tests:   PASS, all checks 125 of 125
+  server:  play.goofysmp.com ends every login of this game version itself; the GitHub test joined an Eaglercraft test server
+
+Eaglercraft-Online-1.20.1-U7.html
+  build:   U7 7aa079e2 (run 52627643659)
+  SHA-256: 8fc81abfbee57767301757f5a486b05b6489d81c73a7f17c3643cf4cf2d0fdcd
+  tests:   PASS, all checks 125 of 125
+  server:  play.goofysmp.com ends every login of this game version itself; the GitHub test joined an Eaglercraft test server
+
+Eaglercraft-Online-1.20.2-U5.html
+  build:   U5 7aa079e2 (run 52627729354)
+  SHA-256: 73eb390d010024be88ba1ee8182084dfc98a934294d8bc85e7ba74dbeaf4ce35
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.20.3-U7.html
+  build:   U7 7aa079e2 (run 52627735284)
+  SHA-256: 36d0c34e5581023ae2f43e34e8617085b4bae31deff600c994a1d26e24726a49
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.20.4-U7.html
+  build:   U7 7aa079e2 (run 52627864590)
+  SHA-256: 3ce4e745a670cd139f52ed13aa76d0ff1addbdf8045bfa9dc945eef381cb7ecc
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.20.5-U4.html
+  build:   U4 7aa079e2 (run 52627741121)
+  SHA-256: 2a01c1d472d022573fd8822da51ce6233c4c48f2d41fa0fcae8626fad02ea761
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.20.6-U4.html
+  build:   U4 7aa079e2 (run 52627746989)
+  SHA-256: 941d86af26925fd80175a83455a9a38171691fc255fcbad9489bf6dabe1b38e2
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.19-U3.html
+  build:   U3 3cae113d (run 52639937377)
+  SHA-256: 462fafb39fdb6f2e00eb221c4274c952a23dcf3135af67a213a55ab82e5bdf22
+  tests:   PASS, all checks 125 of 125
+  server:  play.goofysmp.com ends every login of this game version itself; the GitHub test joined an Eaglercraft test server
+
+Eaglercraft-Online-1.19.1-U3.html
+  build:   U3 0e2e68b0 (run 52627758915)
+  SHA-256: b372baa28cac9a838a11e0f2c69b36bcc7905549ca8d6eff4e047e43cdafd4ec
+  tests:   PASS, all checks 125 of 125
+  server:  play.goofysmp.com ends every login of this game version itself; the GitHub test joined an Eaglercraft test server
+
+Eaglercraft-Online-1.19.2-U3.html
+  build:   U3 0e2e68b0 (run 52627764830)
+  SHA-256: 104ffcf4312d1f2ae0dad38ce8b5712458e4e2c6ead27192e7293e5d42bfe67c
+  tests:   PASS, all checks 125 of 125
+  server:  play.goofysmp.com ends every login of this game version itself; the GitHub test joined an Eaglercraft test server
+
+Eaglercraft-Online-1.19.3-U3.html
+  build:   U3 3cae113d (run 52639944968)
+  SHA-256: 5c8ae941a4944768d6dfabad5decc00f6c5825e5df79527ab298c5ef44f2aae7
+  tests:   PASS, all checks 125 of 125
+  server:  play.goofysmp.com ends every login of this game version itself; the GitHub test joined an Eaglercraft test server
+
+Eaglercraft-Online-1.19.4-U3.html
+  build:   U3 0e2e68b0 (run 52627776483)
+  SHA-256: 2b04ecba0f92eaa2da0e61f855a30bb68a00d2074411664c2af64fdd5f946c0a
+  tests:   PASS, all checks 125 of 125
+  server:  play.goofysmp.com ends every login of this game version itself; the GitHub test joined an Eaglercraft test server
+
+Eaglercraft-Online-1.18-U3.html
+  build:   U3 0e2e68b0 (run 52627782514)
+  SHA-256: 7c4551928dc4bee775b3d3288e4924b4d9edbd9591a62fc94ad04f6eefb97fbe
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.18.1-U3.html
+  build:   U3 3cae113d (run 52639941293)
+  SHA-256: 1eab2dd6c1fee81a4a8f26a956ac05f0e19ccd06432f13fcf8460bdffa8f5d74
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.18.2-U3.html
+  build:   U3 3cae113d (run 52634575935)
+  SHA-256: f251455b23c0250ec69219c78ca2a1d39812fc92ffd5ec7b245331336bcd7c90
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.17-U4.html
+  build:   U4 78228867 (run 52627844528)
+  SHA-256: 59ae18585d824c3b7f823c5a537dd321f0e716bbe16cec5dd38c814294bbc760
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.17.1-U4.html
+  build:   U4 78228867 (run 52627851662)
+  SHA-256: cc775b27342c9e7e357eb38e917ca954cc0f7d260f19033af8e175faaa8d6510
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.16-U3.html
+  build:   U3 78228867 (run 52627801312)
+  SHA-256: 0a711c05dbdf5b5237a7dd2ad6deb121755b20068adb77112989b3d63869209c
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.16.1-U4.html
+  build:   U4 78228867 (run 52627808441)
+  SHA-256: e26df8754f108993900d2976aa933d7be3a99ef9090dce71db7e0df51576958c
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.16.2-U3.html
+  build:   U3 78228867 (run 52627816135)
+  SHA-256: 22c54da602b596d538e03a50d7669fa6fc6dff412ca66445d929646915a5405c
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.16.3-U3.html
+  build:   U3 78228867 (run 52627823138)
+  SHA-256: 51f3b4dd499e8af3189052643cd25b836f1ed95386e6695844b19a9dc8ef339f
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.16.4-U4.html
+  build:   U4 78228867 (run 52627829677)
+  SHA-256: cdf21972ee412a0176d06b25652e95c5c7ba1f547d71c1861a67c3706ceddbb2
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.16.5-U4.html
+  build:   U4 78228867 (run 52627837323)
+  SHA-256: 990755d7f36f4386c27f52a47a6e7d33e113c7b05b243f9db9cb2b6609a2f8da
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.15-U3.html
+  build:   U3 78228867 (run 52627858337)
+  SHA-256: f4f65502f7f904c353be1ac752d2c7afc656396e35f6c3e2185f5f1b45c546a1
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.15.1-U3.html
+  build:   U3 78228867 (run 52627795603)
+  SHA-256: 0d91db0dc1849f8b76b8851372324a15df2150211393b526360bd0ea02847631
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.15.2-U3.html
+  build:   U3 78228867 (run 52627630289)
+  SHA-256: 253d4a66bdcad24c07821fa828fb1807ff1995fc6939f07f144eebb09e0223be
+  tests:   PASS, all checks 125 of 125
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-1.14.4-U31.html
+  build:   U31 (run 52633768324)
+  SHA-256: abf85648ec16d8f3b788b8c31c9c62c79a58f9908f532808decc162469923f79
+  tests:   PASS, input 64 of 64 (on this file)
+  server:  joined play.goofysmp.com
+
+Eaglercraft-Online-1.20.1-Create-U6.html
+  build:   U6 4677d505 (run 52627872938)
+  SHA-256: c106633d826131494e03c841050513c79a1d2d9fd3fd87e83a0deb3cc1736536
+  tests:   PASS, all checks 109 of 109
+  server:  play.goofysmp.com ends every login of this game version itself; the GitHub test joined an Eaglercraft test server
+
+Eaglercraft-Online-1.20.1-Cobblemon-U3.html
+  build:   U3 58a2d5b6 (run 52627881141)
+  SHA-256: 570cb19cdf02b3de06adb08a968c5e88aebbd8eda6db5a0b685cfdfbcefdc426
+  tests:   PASS, all checks 101 of 101
+  server:  play.goofysmp.com ends every login of this game version itself; the GitHub test joined an Eaglercraft test server
+
+Eaglercraft-Online-1.8.8-U15.html
+  build:   the last finished build with new page scripts; its menu still shows the old number
+  SHA-256: 0acc0cb218b214dd6f1b73f6a8be18dfbb105f7432b0ddb5ae33a76bf5a860c0
+  tests:   server join only; NO held-key fix in this one
+  server:  reaches the password screen of play.goofysmp.com (this version sets its password before joining; none was entered)
+
+Eaglercraft-Online-1.12.2-U2.html
+  build:   the last finished build with new page scripts; its menu still shows the old number
+  SHA-256: cbbc328923b4945a613aaca6f2d1fc855a2c440e1895c5a70451ffcd02eee3aa
+  tests:   server join only; NO held-key fix in this one
+  server:  as 1.8.8
+
+Eaglercraft-Online-26.2-Premade-U15.html
+  build:   the last finished build with new page scripts; its menu still shows the old number
+  SHA-256: a8fbcee0d932cdc4e0569965d1cf7d272c5fd2ac0fee6389d24afa5a7fb31ad0
+  tests:   server join only; NO held-key fix in this one
+  server:  joined play.goofysmp.com with wss:// and as a plain address
+
+Eaglercraft-Online-26.2-Dawn-U15.html
+  build:   the last finished build with new page scripts; its menu still shows the old number
+  SHA-256: 3f8066d736e13ec8e6ed19f4afcbe11278139b26751e59271a4a9ba8757e62fe
+  tests:   server join only; NO held-key fix in this one
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-26.2-Lunar-U15.html
+  build:   the last finished build with new page scripts; its menu still shows the old number
+  SHA-256: 40f2cf608ec1a8668be1f1820c21f80b18d8fffd2139a52f7af5a02c4bb75b0c
+  tests:   server join only; NO held-key fix in this one
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-26.2-OneClient-U15.html
+  build:   the last finished build with new page scripts; its menu still shows the old number
+  SHA-256: 7b700a3ed72de7959eec88c7eb8c5a94b1536133ad96badec029ed54bff35248
+  tests:   server join only; NO held-key fix in this one
+  server:  joined play.goofysmp.com with wss://
+
+Eaglercraft-Online-26.4-U15.html
+  build:   the last finished build with new page scripts; its menu still shows the old number
+  SHA-256: 18582db1d21f1c5dea45afd46f292c63138e30f22370921b5b276f80464c0f61
+  tests:   server join only; NO held-key fix in this one
+  server:  reaches play.goofysmp.com, which only lets in 1.7.2 to 26.3
+```
