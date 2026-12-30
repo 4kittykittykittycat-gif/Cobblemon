@@ -3,6 +3,13 @@
 B-605 (the hint on top of the crash report), B-606 (empty Language screen) and B-608 (worlds from older versions can't be converted) from Chat D are also in 1.20.2 and 1.20.
 Their fixes are taken over here (`git cherry-pick`), they are described on branch `port-1.20.6`. Seen working in 1.20.2: B-605 and B-606 in run 51408852872 (pictures), B-608 together with B-206 in run 51414260858.
 
+## B-1306 | fixed | online | all versions
+What happens: "invalid uri character" when joining; wss:// says that nothing answers though the server is there; "Invalid session" without any help.
+How to make it happen: a space or https:// in the address; wss:// for a server that only has the Java way in; a name that belongs to a Microsoft account on a server that checks such names.
+Found in build: by maz_35, 1.21.1 U4.
+Fix, and commit: WispTcp.address cleans the address; server-net.js takes the Java way when no websocket answers at a wss:// address, and says what to do when the server wants a Microsoft account. The first server in the list may take 6 seconds instead of 2.5 before the others start (B-1302 on slow computers).
+Tested again in build: the page's script against real servers. The builds: see PROGRESS.md.
+
 ## B-1303 | fixed | online | all versions
 What happens: no server answers any more until the page is loaded again.
 How to make it happen: the connection to the Wisp region is lost once (sleep, another Wi-Fi, a long time without use).
