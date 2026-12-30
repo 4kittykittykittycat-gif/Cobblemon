@@ -636,3 +636,5 @@ Eaglercraft-Online-26.4-U15.html
 ```
 
 - 26.3 WASM U2 and Rust 26.3 U5 built and handed over (B-1304). Nothing deployed.
+
+- 2026-12-30: 40 new builds (1.15 to 1.21.11, Create, Cobblemon) with B-1305 and B-1306, all tests passed; 35 joined play.goofysmp.com, the other 5 (1.19 to 1.20.1 family) are ended by that server... see the manifest. Nothing deployed.
