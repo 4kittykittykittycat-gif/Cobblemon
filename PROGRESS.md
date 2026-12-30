@@ -634,3 +634,5 @@ Eaglercraft-Online-26.4-U15.html
   tests:   server join only; NO held-key fix in this one
   server:  reaches play.goofysmp.com, which only lets in 1.7.2 to 26.3
 ```
+
+- 26.3 WASM U2 and Rust 26.3 U5 built and handed over (B-1304). Nothing deployed.

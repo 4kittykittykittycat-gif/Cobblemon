@@ -843,3 +843,7 @@ Found in build: run 51437545143
 Real cause: since 1.20.5 the world shows a note on the screen when a chunk can't be read or written. Our world runs in a worker without a screen.
 Fix, and commit: the world tells the page, and the page shows the note (edits_1206.py).
 Tested again in build: run 51469925481 (1.20.6 FULL): the storage is full, the world goes on and opens again afterwards. Run 51524902144 (1.20.5 FULL): the same.
+
+## B-1304: 26.3 WASM and Rust 26.3: servers that want a Java account
+- WASM U1: a plain address without a Java account ended in "needs a Java account". U2 (branch wasm-26.3) then joins the server's Eaglercraft entrance, and shows the first reason when there is none. Seen working in the finished file.
+- Rust U4: `wss://` was not an address, and plain addresses had no Eaglercraft login. U5 (branch rust-26.3) adds both. Tested: address unit test and the page's connection script against a real server. Not tested: joining in the whole game, which needs a player's prepared game files.
