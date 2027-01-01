@@ -44,6 +44,7 @@ public final class EaglercraftOnline {
 	/** Nothing in a mod may ever stop the game. */
 	private static void mods() {
 		try {
+			eaglercraftonline.emotes.Emotes.tick(); // who dances here
 			eaglercraftonline.mods.Mods.tick();
 		} catch (RuntimeException e) {
 			if (!modsTold) org.slf4j.LoggerFactory.getLogger("Mods").error("The mods have a problem", e);

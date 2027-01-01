@@ -1196,3 +1196,88 @@ edit("net/minecraft/client/renderer/ItemInHandRenderer",
      ("							this.applyEatTransform(v7, v1, v11, v5);\n							this.applyItemArmTransform(v7, v11, v6);\n",
       f"							this.applyEatTransform(v7, v1, v11, v5);\n							this.applyItemArmTransform(v7, v11, v6);\n							if (v4 > 0.0F && {MODS}OLD.isOn()) {{\n								this.applyItemArmAttackTransform(v7, v11, v4);\n							}}\n\n"),
      ("							this.applyItemArmTransform(v7, v11, v6);\n							v7.translate(v24 * -0.2785682F,", f"							this.applyItemArmTransform(v7, v11, v6);\n							if (v4 > 0.0F && {MODS}OLD.isOn()) {{\n								this.applyItemArmAttackTransform(v7, v11, v4);\n							}}\n\n							v7.translate(v24 * -0.2785682F,"))
+
+# --- emotes (eaglercraftonline/emotes): a player's body where the emote has it
+EMOTES = "eaglercraftonline.emotes."
+edit("net/minecraft/client/Options",
+     ('	public final KeyMapping keyFreelook = new KeyMapping("Freelook", 342, "key.categories.misc");\n',
+      '	public final KeyMapping keyFreelook = new KeyMapping("Freelook", 342, "key.categories.misc");\n	public final KeyMapping keyEmotes = new KeyMapping("Emote Wheel", 66, "key.categories.misc");\n	public String emoteSlices = "", emotesMet = "";\n	public boolean emoteFirstPerson;\n'),
+     ("			this.keyFreelook\n", "			this.keyFreelook,\n			this.keyEmotes\n"),
+     ('		this.lastMpIp = v0.process("lastServer", this.lastMpIp);\n',
+      '		this.lastMpIp = v0.process("lastServer", this.lastMpIp);\n		this.emoteSlices = v0.process("emoteSlices", this.emoteSlices);\n		this.emotesMet = v0.process("emotesMet", this.emotesMet);\n		this.emoteFirstPerson = v0.process("emoteFirstPerson", this.emoteFirstPerson);\n'))
+edit("net/minecraft/client/Minecraft",
+     ("		this.mouseHandler.turnPlayer();\n", f"		{EMOTES}Emotes.frame();\n		this.mouseHandler.turnPlayer();\n"))
+edit("net/minecraft/client/MouseHandler",
+     ("			int v5 = v1;\n			if (v4) {\n", f"			int v5 = v1;\n			if (v4 && {EMOTES}EmoteWheel.click(v5)) {{\n				return;\n			}}\n\n			if (v4) {{\n"),
+     (f"			if ({MODS}ZOOM.wheel(v2)) {{\n", f"			if ({EMOTES}EmoteWheel.scroll(v2) || {MODS}ZOOM.wheel(v2)) {{\n"),
+     ("		this.lastMouseEventTime = v0;\n", f"		this.lastMouseEventTime = v0;\n		if ({EMOTES}EmoteWheel.move(this.accumulatedDX, this.accumulatedDY)) {{\n			this.accumulatedDX = 0.0;\n			this.accumulatedDY = 0.0;\n			return;\n		}}\n\n"))
+edit("net/minecraft/client/renderer/GameRenderer",
+     ("				if (!this.minecraft.options.hideGui || this.minecraft.screen != null) {\n					this.renderItemActivationAnimation(",
+      f"				if ({EMOTES}EmoteWheel.isOpen()) {{\n					{EMOTES}EmoteWheel.draw(v10);\n					RenderSystem.clear(256, Minecraft.ON_OSX);\n				}} else if (!this.minecraft.options.hideGui || this.minecraft.screen != null) {{\n					this.renderItemActivationAnimation("))
+edit("net/minecraft/client/gui/screens/TitleScreen",
+     ("			this.minecraft.setScreen(new eaglercraftonline.mods.ModsScreen(this));\n			return true;\n		}\n",
+      f"			this.minecraft.setScreen(new eaglercraftonline.mods.ModsScreen(this));\n			return true;\n		}}\n\n		if (this.minecraft.options.keyEmotes.matches(key, scan)) {{\n			{EMOTES}EmoteWheel.openOver(this);\n			return true;\n		}}\n"),
+     ("	@Override\n	public boolean keyPressed(int key, int scan, int modifiers) {\n", """	/** The picture behind the menu, for what opens over it. */
+	public void eoBehind(GuiGraphics v0, int v1, int v2) {
+		v0.flush();
+		this.panorama.render(this.minecraft.getDeltaFrameTime(), 1.0F);
+		RenderSystem.enableBlend();
+		v0.blit(PANORAMA_OVERLAY, 0, 0, v1, v2, 0.0F, 0.0F, 16, 128, 16, 128);
+	}
+
+	@Override
+	public boolean keyPressed(int key, int scan, int modifiers) {
+"""))
+edit("net/minecraft/client/player/AbstractClientPlayer",
+     ("public abstract class AbstractClientPlayer extends Player {\n", f"public abstract class AbstractClientPlayer extends Player {{\n	/** The emote this player dances (Emotes puts it here), nearly always null. */\n	public {EMOTES}Dance eoDance;\n"))
+edit("net/minecraft/client/model/geom/ModelPart",  # Dancer bends the boxes
+     ("	private final List<ModelPart.Cube> cubes;", "	public final List<ModelPart.Cube> cubes;"),
+     ("		private final ModelPart.Polygon[] polygons;", "		public final ModelPart.Polygon[] polygons;"),
+     ("	static class Polygon {", "	public static class Polygon {"), ("	static class Vertex {", "	public static class Vertex {"))
+edit("net/minecraft/client/model/HumanoidModel",
+     ("	public boolean crouching;\n", f"	public boolean crouching;\n	/** Somebody dances: where the body is then. null: the boxes are where their angles say, like always. */\n	public {EMOTES}Pose eoPose;\n"),
+     ("		v0.crouching = this.crouching;\n", "		v0.crouching = this.crouching;\n		v0.eoPose = this.eoPose;\n"),
+     ("		this.getArm(v0).translateAndRotate(v1);\n", f"		if (this.eoPose != null) {{\n			{EMOTES}Dancer.hand(this, v0, v1);\n		}} else {{\n			this.getArm(v0).translateAndRotate(v1);\n		}}\n"),
+     ("	@Override\n	protected Iterable<ModelPart> headParts() {\n", f"""	@Override
+	public void renderToBuffer(PoseStack v0, com.mojang.blaze3d.vertex.VertexConsumer v1, int v2, int v3, float v4, float v5, float v6, float v7) {{
+		if (this.eoPose != null) {{
+			{EMOTES}Dancer.draw(this, v0, v1, v2, v3, v4, v5, v6, v7);
+		}} else {{
+			super.renderToBuffer(v0, v1, v2, v3, v4, v5, v6, v7);
+		}}
+	}}
+
+	@Override
+	protected Iterable<ModelPart> headParts() {{
+"""))
+edit("net/minecraft/client/model/PlayerModel",
+     ("	public final eaglercraftonline.Hats.Hat eoHat;\n", f"	public final eaglercraftonline.Hats.Hat eoHat;\n	/** What the player that is being drawn dances, or null. */\n	public {EMOTES}Dance eoDance;\n"),
+     ("		this.ear.x = 0.0F;\n", "		if (this.eoPose != null) {\n			this.ear.setRotation(0.0F, 0.0F, 0.0F);\n		}\n\n		this.ear.x = 0.0F;\n"),
+     ("		super.setupAnim(v0, v1, v2, v3, v4, v5);\n", "		super.setupAnim(v0, v1, v2, v3, v4, v5);\n		if (this.eoDance != null && this.eoPose == null) {\n			this.eoPose = this.eoDance.of(v0, this, v2);\n		}\n\n"),
+     ("		ModelPart v2 = this.getArm(v0);\n		if (this.slim) {\n", f"		ModelPart v2 = this.getArm(v0);\n		if (this.eoPose != null) {{\n			{EMOTES}Dancer.hand(this, v0, v1);\n		}} else if (this.slim) {{\n"))
+edit("net/minecraft/client/renderer/entity/player/PlayerRenderer",
+     ("		this.setModelProperties(v0);\n		super.render(v0, v1, v2, v3, v4, v5);\n	}\n", """		this.setModelProperties(v0);
+		this.model.eoPose = null;
+		this.model.eoDance = v0.eoDance;
+		super.render(v0, v1, v2, v3, v4, v5);
+		this.model.eoDance = null;
+		this.model.eoPose = null;
+	}
+
+	/** A dancer's arms and steps go further than the player's box. */
+	@Override
+	public boolean shouldRender(AbstractClientPlayer v0, net.minecraft.client.renderer.culling.Frustum v1, double v2, double v3, double v4) {
+		return super.shouldRender(v0, v1, v2, v3, v4) || v0.eoDance != null && v0.shouldRender(v2, v3, v4) && v1.isVisible(v0.getBoundingBox().inflate(1.4, 0.7, 1.4));
+	}
+"""))
+LAYERS = "net/minecraft/client/renderer/entity/layers/"
+BODY = f"					{EMOTES}Dancer.body(this.getParentModel(), v0);\n"
+edit(LAYERS + "CapeLayer", ("					v0.pushPose();\n", "					v0.pushPose();\n" + BODY))
+edit(LAYERS + "ElytraLayer", ("			v0.pushPose();\n", "			v0.pushPose();\n" + BODY[2:]))
+edit(LAYERS + "ParrotOnShoulderLayer", ("			v0.pushPose();\n", "			v0.pushPose();\n" + BODY[2:]))
+edit(LAYERS + "CustomHeadLayer", ("			this.getParentModel().getHead().translateAndRotate(v0);\n", f"			if (!{EMOTES}Dancer.head(this.getParentModel(), v0)) {{\n				this.getParentModel().getHead().translateAndRotate(v0);\n			}}\n\n"))
+edit(LAYERS + "Deadmau5EarsLayer",
+     ("				v0.pushPose();\n", f"				v0.pushPose();\n				if ({EMOTES}Dancer.head(this.getParentModel(), v0)) {{\n					v13 = v14 = 0.0F;\n				}}\n\n"))
+edit(LAYERS + "StuckInBodyLayer",
+     ("				v13.translateAndRotate(v0);\n", ""),
+     ("				v0.translate(v18, v19, v20);\n", f"				if (this.getParentModel().eoPose != null) {{\n					{EMOTES}Dancer.part(this.getParentModel(), v13, v19 * 16.0F, v0);\n				}} else {{\n					v13.translateAndRotate(v0);\n				}}\n\n				v0.translate(v18, v19, v20);\n"))

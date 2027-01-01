@@ -36,7 +36,7 @@
 +	public final KeyMapping keyShift = new ToggleKeyMapping("key.sneak", 340, "key.categories.movement", () -> false);
 +	public final KeyMapping keySprint = new ToggleKeyMapping("key.sprint", 341, "key.categories.movement", () -> false);
  	public final KeyMapping keyInventory = new KeyMapping("key.inventory", 69, "key.categories.inventory");
-@@ -484,2 +484,9 @@
+@@ -484,2 +484,12 @@
  	public final KeyMapping keyLoadHotbarActivator = new KeyMapping("key.loadToolbarActivator", 88, "key.categories.creative");
 +	public final KeyMapping keyMods = new KeyMapping("Client Mods", 344, "key.categories.misc");
 +	public final KeyMapping keyZoom = new KeyMapping("Zoom", 67, "key.categories.misc");
@@ -45,8 +45,11 @@
 +	public final KeyMapping keySprintMod = new KeyMapping("Toggle Sprint On/Off", -1, "key.categories.misc");
 +	public final KeyMapping keySneakMod = new KeyMapping("Toggle Sneak On/Off", -1, "key.categories.misc");
 +	public final KeyMapping keyFreelook = new KeyMapping("Freelook", 342, "key.categories.misc");
++	public final KeyMapping keyEmotes = new KeyMapping("Emote Wheel", 66, "key.categories.misc");
++	public String emoteSlices = "", emotesMet = "";
++	public boolean emoteFirstPerson;
  	public final KeyMapping[] keyMappings = ArrayUtils.addAll(
-@@ -510,3 +517,10 @@
+@@ -510,3 +520,11 @@
  			this.keyLoadHotbarActivator,
 -			this.keyAdvancements
 +			this.keyAdvancements,
@@ -56,25 +59,32 @@
 +			this.keyFullbright,
 +			this.keySprintMod,
 +			this.keySneakMod,
-+			this.keyFreelook
++			this.keyFreelook,
++			this.keyEmotes
  		}),
-@@ -673,3 +687,3 @@
+@@ -673,3 +691,3 @@
  	);
 -	public boolean onboardAccessibility = true;
 +	public boolean onboardAccessibility = !net.lax1dude.eaglercraft.v1_8.minecraft.EaglerHosted.isActive();
  	public boolean syncWrites;
-@@ -740,3 +754,3 @@
+@@ -740,3 +758,3 @@
  		List<String> v3 = ImmutableList.copyOf(this.resourcePacks);
 -		if (!v3.equals(v1)) {
 +		if (!v3.equals(v1) && !(v1.isEmpty() && v3.equals(List.of("vanilla")))) {
  			this.minecraft.reloadResourcePacks();
-@@ -1010,3 +1024,3 @@
+@@ -1010,3 +1028,3 @@
  			new OptionInstance.IntRange(2, v3 ? 32 : 16),
 -			v2 ? 12 : 8,
 +			6,
  			v0x -> Minecraft.getInstance().levelRenderer.needsUpdate()
-@@ -1018,3 +1032,3 @@
+@@ -1018,3 +1036,3 @@
  			new OptionInstance.IntRange(5, v3 ? 32 : 16),
 -			v2 ? 12 : 8,
 +			5,
  			v0x -> {}
+@@ -1091,2 +1109,5 @@
+ 		this.lastMpIp = v0.process("lastServer", this.lastMpIp);
++		this.emoteSlices = v0.process("emoteSlices", this.emoteSlices);
++		this.emotesMet = v0.process("emotesMet", this.emotesMet);
++		this.emoteFirstPerson = v0.process("emoteFirstPerson", this.emoteFirstPerson);
+ 		this.languageCode = v0.process("lang", this.languageCode);

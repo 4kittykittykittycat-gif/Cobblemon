@@ -68,6 +68,7 @@ public final class ModsScreen extends FlatScreen {
 				super.renderWidget(g, mouseX, mouseY, partialTicks);
 			}
 		});
+		this.addRenderableWidget(new Flat.Push(move.getX(), move.getY() - 23, move.getWidth(), 20, "Emotes", b -> this.minecraft.setScreen(new eaglercraftonline.emotes.EmotesScreen(this))));
 		this.addRenderableWidget(new Flat.Push(move.getX(), move.getY() + 23, move.getWidth(), 20, "Done", b -> this.onClose()));
 		List<Mod> l = Mods.in(group);
 		this.mod = CHOSEN.get(group);

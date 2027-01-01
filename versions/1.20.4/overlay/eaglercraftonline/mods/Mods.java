@@ -58,7 +58,7 @@ public final class Mods {
 	public static final ToggleSneak SNEAK = add(new ToggleSneak());
 	public static final Zoom ZOOM = add(new Zoom(), "Utility");
 	public static final Freelook FREELOOK = add(new Freelook());
-	// EMOTES
+	public static final EmoteKeys EMOTES = add(new EmoteKeys());
 	// the voice chat's VoiceKeys VOICE = add(new VoiceKeys()) goes here, last
 
 	private static boolean loaded;
