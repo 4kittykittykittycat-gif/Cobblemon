@@ -1083,7 +1083,7 @@ edit("net/minecraft/client/gui/screens/TitleScreen",
 	@Override
 	public void tick() {
 """))
-edit("net/minecraft/client/renderer/GameRenderer", ("				this.minecraft.getToasts().render(v10);\n", "				if (!(this.minecraft.screen instanceof eaglercraftonline.mods.FlatScreen)) {\n					this.minecraft.getToasts().render(v10);\n				}\n\n"))
+edit("net/minecraft/client/renderer/GameRenderer", ("this.minecraft.getToasts().render(", "if (!(this.minecraft.screen instanceof eaglercraftonline.mods.FlatScreen)) this.minecraft.getToasts().render("))
 
 # --- client mods: what they change in the game itself
 edit("net/minecraft/client/Options",
@@ -1136,7 +1136,7 @@ edit("net/minecraft/client/Minecraft",
 edit("net/minecraft/client/renderer/GameRenderer",
      ("0.85714287F);\n			}\n\n			return v3;\n", f"0.85714287F);\n			}}\n\n			return v3 * {MODS}ZOOM.factor();\n"),
      ("	private void bobHurt(PoseStack v0, float v1) {\n		if (", f"	private void bobHurt(PoseStack v0, float v1) {{\n		if (!{MODS}NO_SHAKE.isOn() && "),
-     ("				this.itemActivationTicks--;\n", f"				this.itemActivationTicks = Math.max(0, this.itemActivationTicks - {MODS}TOTEM_POP.step());\n"),
+     ("this.itemActivationTicks--;\n", f"this.itemActivationTicks = Math.max(0, this.itemActivationTicks - {MODS}TOTEM_POP.step());\n"),
      ("			float v4 = (v3 + v2) / 40.0F;\n", f"			float v4 = Math.min(1.0F, (v3 + v2 * {MODS}TOTEM_POP.step()) / 40.0F);\n"),
      ("			float v12 = 50.0F + 175.0F * Mth.sin(v8);\n", f"			float v12 = (50.0F + 175.0F * Mth.sin(v8)) * {MODS}TOTEM_POP.size();\n"))
 edit("net/minecraft/client/renderer/ScreenEffectRenderer", ("* 0.24F, -0.3F, 0.0F);", f"* 0.24F, {MODS}LOW_FIRE.isOn() ? -0.55F : -0.3F, 0.0F);"))
@@ -1271,7 +1271,7 @@ edit("net/minecraft/client/renderer/entity/player/PlayerRenderer",
 """))
 LAYERS = "net/minecraft/client/renderer/entity/layers/"
 BODY = f"					{EMOTES}Dancer.body(this.getParentModel(), v0);\n"
-edit(LAYERS + "CapeLayer", ("					v0.pushPose();\n", "					v0.pushPose();\n" + BODY))
+edit(LAYERS + "CapeLayer", ("v0.pushPose();\n", "v0.pushPose();\n" + BODY))
 edit(LAYERS + "ElytraLayer", ("			v0.pushPose();\n", "			v0.pushPose();\n" + BODY[2:]))
 edit(LAYERS + "ParrotOnShoulderLayer", ("			v0.pushPose();\n", "			v0.pushPose();\n" + BODY[2:]))
 edit(LAYERS + "CustomHeadLayer", ("			this.getParentModel().getHead().translateAndRotate(v0);\n", f"			if (!{EMOTES}Dancer.head(this.getParentModel(), v0)) {{\n				this.getParentModel().getHead().translateAndRotate(v0);\n			}}\n\n"))
