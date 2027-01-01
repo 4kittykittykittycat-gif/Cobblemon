@@ -33,7 +33,7 @@
  	public final KeyMapping keyJump = new KeyMapping("key.jump", 32, "key.categories.movement");
 -	public final KeyMapping keyShift = new ToggleKeyMapping("key.sneak", 340, "key.categories.movement", this.toggleCrouch::get);
 -	public final KeyMapping keySprint = new ToggleKeyMapping("key.sprint", 341, "key.categories.movement", this.toggleSprint::get);
-+	public final KeyMapping keyShift = new ToggleKeyMapping("key.sneak", 340, "key.categories.movement", () -> false);
++	public final KeyMapping keyShift = new ToggleKeyMapping("key.sneak", 340, "key.categories.movement", () -> eaglercraftonline.mods.Mods.SNEAK.toggles());
 +	public final KeyMapping keySprint = new ToggleKeyMapping("key.sprint", 341, "key.categories.movement", () -> false);
  	public final KeyMapping keyInventory = new KeyMapping("key.inventory", 69, "key.categories.inventory");
 @@ -484,2 +484,12 @@

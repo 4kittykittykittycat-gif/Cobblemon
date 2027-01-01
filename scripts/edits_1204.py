@@ -1097,7 +1097,7 @@ edit("net/minecraft/client/Options",
       f'		"key.sneak", OptionInstance.noTooltip(), (v0x, v1x) -> v1x ? MOVEMENT_TOGGLE : MOVEMENT_HOLD, OptionInstance.BOOLEAN_VALUES, false, v0x -> {MODS}option({MODS}SNEAK, v0x)\n'),
      ('		"key.sprint", OptionInstance.noTooltip(), (v0x, v1x) -> v1x ? MOVEMENT_TOGGLE : MOVEMENT_HOLD, OptionInstance.BOOLEAN_VALUES, false, v0x -> {}\n',
       f'		"key.sprint", OptionInstance.noTooltip(), (v0x, v1x) -> v1x ? MOVEMENT_TOGGLE : MOVEMENT_HOLD, OptionInstance.BOOLEAN_VALUES, false, v0x -> {MODS}option({MODS}SPRINT, v0x)\n'),
-     ("this.toggleCrouch::get", "() -> false"), ("this.toggleSprint::get", "() -> false"))
+     ("this.toggleCrouch::get", f"() -> {MODS}SNEAK.toggles()"), ("this.toggleSprint::get", "() -> false"))
 edit("net/minecraft/client/KeyMapping",  # Zoom has the same key as the saved hotbars: both are held then, whoever comes first in the map
      ("		if (v2 != null) {\n			v2.setDown(v1);\n		}\n",
       "		if (v2 != null) {\n			v2.setDown(v1);\n		}\n\n		if (v2 != ZOOM && ZOOM != null && ZOOM.key.equals(v0)) {\n			ZOOM.setDown(v1);\n		}\n"),
@@ -1125,7 +1125,6 @@ edit("net/minecraft/client/KeyMapping",  # Zoom has the same key as the saved ho
 		}
 """),
      ("		ALL.put(v0, this);\n", "		ALL.put(v0, this);\n		if (v0.equals(\"Zoom\")) {\n			ZOOM = this;\n		}\n\n"))
-edit("net/minecraft/client/player/KeyboardInput", ("this.options.keyShift.isDown()", f"{MODS}SNEAK.sneak(this.options.keyShift.isDown())"))
 edit("net/minecraft/client/player/LocalPlayer", ("v5 && this.minecraft.options.keySprint.isDown()) {", f"v5 && (this.minecraft.options.keySprint.isDown() || {MODS}SPRINT.isOn())) {{"))
 edit("net/minecraft/client/MouseHandler",
      ("			boolean v3 = this.minecraft.options.discreteMouseScroll().get();\n", f"			if ({MODS}ZOOM.wheel(v2)) {{\n				return;\n			}}\n\n			boolean v3 = this.minecraft.options.discreteMouseScroll().get();\n"),

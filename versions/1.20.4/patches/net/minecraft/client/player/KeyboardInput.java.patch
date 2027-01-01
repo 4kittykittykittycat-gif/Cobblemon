@@ -1,7 +1,0 @@
---- a/net/minecraft/client/player/KeyboardInput.java
-+++ b/net/minecraft/client/player/KeyboardInput.java
-@@ -28,3 +28,3 @@
- 		this.jumping = this.options.keyJump.isDown();
--		this.shiftKeyDown = this.options.keyShift.isDown();
-+		this.shiftKeyDown = eaglercraftonline.mods.Mods.SNEAK.sneak(this.options.keyShift.isDown());
- 		if (v0) {
