@@ -1,0 +1,23 @@
+--- a/net/minecraft/client/renderer/LevelRenderer.java
++++ b/net/minecraft/client/renderer/LevelRenderer.java
+@@ -651,2 +651,3 @@
+ 		this.level = v0;
++		eaglercraftonline.Terrain.world(v0);
+ 		if (v0 != null) {
+@@ -682,2 +683,3 @@
+ 			this.level.clearTintCaches();
++			eaglercraftonline.Terrain.everything();
+ 			if (this.sectionRenderDispatcher == null) {
+@@ -1272,3 +1274,4 @@
+ 
+-		while (v15 ? v16.hasNext() : v16.hasPrevious()) {
++		boolean eoDrawn = eaglercraftonline.Terrain.draw(v0, v2, v3, v4);
++		while (!eoDrawn && (v15 ? v16.hasNext() : v16.hasPrevious())) {
+ 			SectionRenderDispatcher.RenderSection v21 = v15 ? v16.next() : v16.previous();
+@@ -1934,2 +1937,6 @@
+ 	private void compileSections(Camera v0) {
++		if (eaglercraftonline.Terrain.frame(this.visibleSections, v0.getPosition())) {
++			return;
++		}
++
+ 		this.minecraft.getProfiler().push("populate_sections_to_compile");

@@ -144,6 +144,7 @@ public final class Terrain {
 	private static final Reference2IntOpenHashMap<BlockState> ids = new Reference2IntOpenHashMap<>();
 	private static final List<BlockState> states = new ArrayList<>();
 	private static TerrainTables tables = new TerrainTables();
+	private static final BlockState AIR = net.minecraft.world.level.block.Blocks.AIR.defaultBlockState();
 
 	static {
 		ids.defaultReturnValue(-1);
@@ -175,6 +176,7 @@ public final class Terrain {
 	static int id(BlockState s) {
 		int i = ids.getInt(s);
 		if (i >= 0) return i;
+		if (states.isEmpty() && s != AIR) id(AIR); // number 0: what sections are made of that nobody sent
 		i = states.size();
 		if (i > 65535) return 0;
 		ids.put(s, i);
@@ -188,7 +190,7 @@ public final class Terrain {
 			stale = false;
 			tables = new TerrainTables();
 			tables.general(level);
-			if (states.isEmpty()) id(net.minecraft.world.level.block.Blocks.AIR.defaultBlockState());
+			if (states.isEmpty()) id(AIR);
 			else for (int i = 0; i < states.size(); ++i) tables.state(level, i, states.get(i));
 			sent.values().forEach(s -> s.neighbors = -1); // colors may be others too
 		}

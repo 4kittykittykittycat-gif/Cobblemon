@@ -176,6 +176,7 @@ for name, kind, way in (("Connection", "Packet", "Inbound"), ("PacketBundlePacke
 
 # --- main menu: Singleplayer, Multiplayer, Realms, then Options and Edit Profile. No Mojang notices, no quit.
 edit("net/minecraft/client/gui/screens/TitleScreen",
+     ("		if (!this.minecraft.is64Bit()) {\n", "		this.addRenderableWidget(new eaglercraftonline.MenuPlayer(this.width / 2 - 124, v3, v3 + 104, this.height));\n		if (!this.minecraft.is64Bit()) {\n"),
      ('Component.translatable("menu.quit"), v0x -> this.minecraft.stop())', 'Component.literal("Edit Profile"), v0x -> eaglercraftonline.Screens.profile(this))'),
      ("		if (this.realmsNotificationsScreen == null) {\n			this.realmsNotificationsScreen = new RealmsNotificationsScreen();\n		}\n\n", ""),
      ('Component.translatable("menu.online"), v0x -> this.realmsButtonClicked())', 'Component.literal("Realms"), v0x -> eaglercraftonline.Screens.realms(this))'),
@@ -587,19 +588,18 @@ edit("net/minecraft/client/multiplayer/PlayerInfo",
 edit("net/minecraft/client/Minecraft",
      ("		return v0.equals(this.getUser().getProfileId());", "		return v0.equals(this.getUser().getProfileId())\n			|| this.getConnection() != null && v0.equals(this.getConnection().getLocalGameProfile().getId()); // servers may give another id"))
 
-# --- what players picked in the launcher's Wardrobe: skin, cape, crown and Santa hat (ChromiumLook, chromium-look.js)
+# --- what players picked in the launcher's Wardrobe: skin, cape and hat (ChromiumLook, Hats, chromium-look.js)
 edit("net/minecraft/client/multiplayer/PlayerInfo",
      ("		return this.skinLookup.get();", "		return eaglercraftonline.ChromiumLook.of(this.profile, this.skinLookup.get());"))
-edit("net/minecraft/client/model/geom/LayerDefinitions",
-     ("v0.put(ModelLayers.PLAYER, LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, false), 64, 64));", "v0.put(ModelLayers.PLAYER, LayerDefinition.create(eaglercraftonline.SantaHat.on(PlayerModel.createMesh(CubeDeformation.NONE, false)), 64, 64));"),
-     ("v0.put(ModelLayers.PLAYER_SLIM, LayerDefinition.create(PlayerModel.createMesh(CubeDeformation.NONE, true), 64, 64));", "v0.put(ModelLayers.PLAYER_SLIM, LayerDefinition.create(eaglercraftonline.SantaHat.on(PlayerModel.createMesh(CubeDeformation.NONE, true)), 64, 64));"))
-edit("net/minecraft/client/model/PlayerModel",  # only the players who wear it have a hat, and arrows never stick in it
-     ("		this.slim = v1;\n", "		this.slim = v1;\n		eaglercraftonline.SantaHat.show(this.hat, null);\n"),
-     ("filter(v0x -> !v0x.isEmpty()).collect(", "filter(v0x -> !v0x.isEmpty() && !eaglercraftonline.SantaHat.isBlock(this.hat, v0x)).collect("))
+edit("net/minecraft/client/model/geom/ModelPart",
+     ("	public void setPos(float v0, float v1, float v2) {\n", "	public void eoAdd(String v0, ModelPart v1) {\n		this.children.put(v0, v1);\n	}\n\n	public void setPos(float v0, float v1, float v2) {\n"))
+edit("net/minecraft/client/model/PlayerModel",
+     ("	private final boolean slim;\n", "	private final boolean slim;\n	public final eaglercraftonline.Hats.Hat eoHat;\n"),
+     ("		this.slim = v1;\n", "		this.slim = v1;\n		this.eoHat = eaglercraftonline.Hats.on(this.head);\n"))
 edit("net/minecraft/client/renderer/entity/EntityRenderer",  # the name floats over the hat
      ("v0.getNameTagOffsetY();", "v0.getNameTagOffsetY() + eaglercraftonline.ChromiumLook.lift(v0);"))
 edit("net/minecraft/client/renderer/entity/player/PlayerRenderer",
-     ("	private void setModelProperties(AbstractClientPlayer v0) {\n		PlayerModel<AbstractClientPlayer> v1 = this.getModel();\n", "	private void setModelProperties(AbstractClientPlayer v0) {\n		PlayerModel<AbstractClientPlayer> v1 = this.getModel();\n		eaglercraftonline.SantaHat.show(v1.hat, this.getTextureLocation(v0));\n"))
+     ("	private void setModelProperties(AbstractClientPlayer v0) {\n		PlayerModel<AbstractClientPlayer> v1 = this.getModel();\n", "	private void setModelProperties(AbstractClientPlayer v0) {\n		PlayerModel<AbstractClientPlayer> v1 = this.getModel();\n		eaglercraftonline.Hats.show(v1, this.getTextureLocation(v0), v0);\n"))
 
 # --- chunks are built by a thread of their own, in Rust, and drawn a region at a time (Terrain, TerrainTables, terrain/)
 DISPATCH = "net/minecraft/client/renderer/chunk/SectionRenderDispatcher"
