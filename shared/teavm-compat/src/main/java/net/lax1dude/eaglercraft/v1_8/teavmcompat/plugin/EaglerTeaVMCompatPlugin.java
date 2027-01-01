@@ -16,6 +16,7 @@ public class EaglerTeaVMCompatPlugin implements TeaVMPlugin {
 
 	@Override
 	public void install(TeaVMHost host) {
+		host.add(new StreamIteratorFix());
 		host.add(new JdkMethodInjector());
 		// wasm-gc-ONLY: supply synthetic stubs for classlib-omitted supertypes that
 		// break the wasm-gc virtual-table builder (see WasmGCMissingSupertypeStubber).
