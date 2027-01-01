@@ -1094,7 +1094,7 @@ edit("net/minecraft/client/gui/screens/TitleScreen",
 	@Override
 	public void tick() {
 """))
-edit("net/minecraft/client/renderer/GameRenderer", ("this.minecraft.getToasts().render(", "if (!(this.minecraft.screen instanceof eaglercraftonline.mods.FlatScreen)) this.minecraft.getToasts().render("))
+edit("net/minecraft/client/renderer/GameRenderer", ("this.minecraft.getToasts().render(", "if (!(this.minecraft.screen instanceof eaglercraftonline.mods.FlatScreen) && !eaglercraftonline.emotes.EmoteWheel.isOpen()) this.minecraft.getToasts().render("))
 
 # --- client mods: what they change in the game itself
 edit("net/minecraft/client/Options",
