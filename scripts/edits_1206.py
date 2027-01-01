@@ -83,6 +83,7 @@ other("net/minecraft/client/gui/Gui", "			if (!this.minecraft.options.keyPlayerL
                     "		if (!this.minecraft.options.keyPlayerList.isDown()) {\n"))
 other("net/minecraft/client/renderer/entity/EntityRenderer", "v0.getNameTagOffsetY();", lambda o, n: ("Vec3 v7 = v0.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, v0.getViewYRot(v5));", "Vec3 v7 = eaglercraftonline.ChromiumLook.lift(v0, v0.getAttachments().getNullable(EntityAttachment.NAME_TAG, 0, v0.getViewYRot(v5)));"))
 other("net/minecraft/client/renderer/LevelRenderer", "		while (v15 ? v16.hasNext() : v16.hasPrevious()) {\n", swap(("Terrain.draw(v0, v2, v3, v4)", "Terrain.draw(v0, v1, v2, v3)")))
+other("net/minecraft/client/gui/screens/TitleScreen", "		if (!this.minecraft.is64Bit()) {\n", lambda o, n: ("		if (this.realmsNotificationsScreen == null) {\n			this.realmsNotificationsScreen = new RealmsNotificationsScreen();\n", n[:n.index("		if (!this")] + "		if (this.realmsNotificationsScreen == null) {\n			this.realmsNotificationsScreen = new RealmsNotificationsScreen();\n"))
 base("1.20.4")
 
 # --- entity values: the same fixed table, but now the game also asks how many there are
