@@ -8,6 +8,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
@@ -19,13 +21,18 @@ public final class Mods {
 	private static final Logger LOGGER = LoggerFactory.getLogger("Mods");
 	public static final List<Mod> ALL = new ArrayList<>();
 
-	public static final String[] GROUPS = { "PvP", "HUD" };
+	public static final String[] GROUPS = { "PvP", "HUD", "Visuals", "Utility" };
 
 	// in this order in the menu, and it stays that way: everything keeps its place
+	public static final Hitboxes HITBOXES = add(new Hitboxes(false));
+	public static final Hitboxes ELYTRA_HITBOX = add(new Hitboxes(true));
 	public static final Crosshair CROSSHAIR = add(new Crosshair());
 	public static final Centered CENTERED = add(new Centered());
 	public static final ShieldStatus SHIELD = add(new ShieldStatus());
 	public static final Reach REACH = add(new Reach(), "PvP");
+	public static final TotemPop TOTEM_POP = add(new TotemPop());
+	public static final OldAnimations OLD = add(new OldAnimations());
+	public static final NoShake NO_SHAKE = add(new NoShake(), "PvP");
 
 	public static final AppleSkin APPLE_SKIN = add(new AppleSkin());
 	public static final Armor ARMOR = add(new Armor());
@@ -40,7 +47,19 @@ public final class Mods {
 	public static final Fps FPS = add(new Fps());
 	public static final Ping PING = add(new Ping());
 
+	public static final Outline OUTLINE = add(new Outline(), "Visuals");
+	public static final Glint GLINT = add(new Glint());
+	public static final NoShading NO_SHADING = add(new NoShading());
+	public static final LowFire LOW_FIRE = add(new LowFire(), "Visuals");
+	public static final Fullbright FULLBRIGHT = add(new Fullbright(), "Visuals");
+	public static final Sky SKY = add(new Sky(), "Visuals");
 
+	public static final ToggleSprint SPRINT = add(new ToggleSprint(), "Utility");
+	public static final ToggleSneak SNEAK = add(new ToggleSneak());
+	public static final Zoom ZOOM = add(new Zoom(), "Utility");
+	public static final Freelook FREELOOK = add(new Freelook());
+	// EMOTES
+	// the voice chat's VoiceKeys VOICE = add(new VoiceKeys()) goes here, last
 
 	private static boolean loaded;
 
@@ -84,6 +103,11 @@ public final class Mods {
 				LOGGER.error("The mod {} can't be loaded", m.id, t);
 			}
 		}
+		// Minecraft has these two itself: one switch for both, and the mods' place keeps it
+		Options o = Minecraft.getInstance().options;
+		if (!lines.containsKey(SNEAK.id)) SNEAK.set(o.toggleCrouch().get());
+		o.toggleCrouch().set(SNEAK.isOn());
+		o.toggleSprint().set(SPRINT.isOn());
 	}
 
 	private static void load(Mod m, String[] p) {
@@ -121,6 +145,14 @@ public final class Mods {
 		EaglercraftOnlineNet.call("__eaglercraftOnlineMods", b.toString());
 	}
 
+	/** One that Minecraft's own options switch too. */
+	public static void option(Mod m, boolean on) {
+		load();
+		if (m.isOn() == on) return;
+		m.set(on);
+		save();
+	}
+
 	// ---- what the game calls ----
 
 	/** 20 times a second. */
@@ -129,7 +161,22 @@ public final class Mods {
 		load();
 		if (mc.level == null || mc.player == null) return;
 		while (mc.options.keyMods.consumeClick()) if (mc.screen == null) mc.setScreen(new ModsScreen(null));
+		Options o = mc.options;
+		flip(o.keyHitboxes, HITBOXES);
+		flip(o.keyFullbright, FULLBRIGHT);
+		flip(o.keySprintMod, SPRINT);
+		flip(o.keySneakMod, SNEAK);
 		for (Mod m : ALL) if (m.isOn()) m.tick();
+	}
+
+	/** A key that turns a mod on and off while you play. */
+	private static void flip(KeyMapping k, Mod m) {
+		boolean any = false;
+		while (k.consumeClick()) any = !any;
+		if (!any || Minecraft.getInstance().screen != null) return;
+		m.set(!m.isOn());
+		save();
+		Minecraft.getInstance().gui.setOverlayMessage(Component.literal(m.name + (m.isOn() ? ": On" : ": Off")), false);
 	}
 
 	/** With the rest of what is on the screen in a world. */

@@ -4,3 +4,19 @@
  
 +				eaglercraftonline.mods.Mods.click(v5);
  				this.activeButton = v5;
+@@ -115,2 +116,6 @@
+ 		if (v0 == Minecraft.getInstance().getWindow().getWindow()) {
++			if (eaglercraftonline.mods.Mods.ZOOM.wheel(v2)) {
++				return;
++			}
++
+ 			boolean v3 = this.minecraft.options.discreteMouseScroll().get();
+@@ -255,3 +260,7 @@
+ 			if (this.minecraft.player != null) {
+-				this.minecraft.player.turn(v7, v8 * v13);
++				if (eaglercraftonline.mods.Mods.FREELOOK.looking()) {
++					eaglercraftonline.mods.Mods.FREELOOK.turn(v7, v8 * v13);
++				} else {
++					this.minecraft.player.turn(v7, v8 * v13);
++				}
+ 			}

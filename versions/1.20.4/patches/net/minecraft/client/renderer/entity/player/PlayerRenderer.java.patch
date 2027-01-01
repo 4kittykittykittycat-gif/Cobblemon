@@ -4,3 +4,10 @@
  		PlayerModel<AbstractClientPlayer> v1 = this.getModel();
 +		eaglercraftonline.Hats.show(v1, this.getTextureLocation(v0), v0);
  		if (v0.isSpectator()) {
+@@ -106,2 +107,6 @@
+ 	private static HumanoidModel.ArmPose getArmPose(AbstractClientPlayer v0, InteractionHand v1) {
++		if (eaglercraftonline.mods.Mods.OLD.blocks(v0)) {
++			return v1 == InteractionHand.MAIN_HAND ? HumanoidModel.ArmPose.BLOCK : HumanoidModel.ArmPose.EMPTY;
++		}
++
+ 		ItemStack v2 = v0.getItemInHand(v1);

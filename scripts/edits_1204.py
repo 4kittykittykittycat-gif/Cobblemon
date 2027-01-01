@@ -1084,3 +1084,115 @@ edit("net/minecraft/client/gui/screens/TitleScreen",
 	public void tick() {
 """))
 edit("net/minecraft/client/renderer/GameRenderer", ("				this.minecraft.getToasts().render(v10);\n", "				if (!(this.minecraft.screen instanceof eaglercraftonline.mods.FlatScreen)) {\n					this.minecraft.getToasts().render(v10);\n				}\n\n"))
+
+# --- client mods: what they change in the game itself
+edit("net/minecraft/client/Options",
+     ('	public final KeyMapping keyMods = new KeyMapping("Client Mods", 344, "key.categories.misc");\n',
+      "".join(f'	public final KeyMapping {f} = new KeyMapping("{n}", {k}, "key.categories.misc");\n' for f, n, k in (
+          ("keyMods", "Client Mods", 344), ("keyZoom", "Zoom", 67), ("keyHitboxes", "Hitboxes On/Off", -1), ("keyFullbright", "Fullbright On/Off", -1),
+          ("keySprintMod", "Toggle Sprint On/Off", -1), ("keySneakMod", "Toggle Sneak On/Off", -1), ("keyFreelook", "Freelook", 342)))),
+     ("			this.keyMods\n", "			this.keyMods,\n			this.keyZoom,\n			this.keyHitboxes,\n			this.keyFullbright,\n			this.keySprintMod,\n			this.keySneakMod,\n			this.keyFreelook\n"),
+     # Minecraft's two options and the mods are one switch, and the mods do the work
+     ('		"key.sneak", OptionInstance.noTooltip(), (v0x, v1x) -> v1x ? MOVEMENT_TOGGLE : MOVEMENT_HOLD, OptionInstance.BOOLEAN_VALUES, false, v0x -> {}\n',
+      f'		"key.sneak", OptionInstance.noTooltip(), (v0x, v1x) -> v1x ? MOVEMENT_TOGGLE : MOVEMENT_HOLD, OptionInstance.BOOLEAN_VALUES, false, v0x -> {MODS}option({MODS}SNEAK, v0x)\n'),
+     ('		"key.sprint", OptionInstance.noTooltip(), (v0x, v1x) -> v1x ? MOVEMENT_TOGGLE : MOVEMENT_HOLD, OptionInstance.BOOLEAN_VALUES, false, v0x -> {}\n',
+      f'		"key.sprint", OptionInstance.noTooltip(), (v0x, v1x) -> v1x ? MOVEMENT_TOGGLE : MOVEMENT_HOLD, OptionInstance.BOOLEAN_VALUES, false, v0x -> {MODS}option({MODS}SPRINT, v0x)\n'),
+     ("this.toggleCrouch::get", "() -> false"), ("this.toggleSprint::get", "() -> false"))
+edit("net/minecraft/client/KeyMapping",  # Zoom has the same key as the saved hotbars: both are held then, whoever comes first in the map
+     ("		if (v2 != null) {\n			v2.setDown(v1);\n		}\n",
+      "		if (v2 != null) {\n			v2.setDown(v1);\n		}\n\n		if (v2 != ZOOM && ZOOM != null && ZOOM.key.equals(v0)) {\n			ZOOM.setDown(v1);\n		}\n"),
+     ("	public static void resetMapping() {\n		MAP.clear();\n\n		for (KeyMapping v0 : ALL.values()) {\n			MAP.put(v0.key, v0);\n		}\n",
+      """	private static KeyMapping ZOOM;
+
+	/** One key does one thing: where somebody uses one of our new keys for something else already, his own choice stays. */
+	private static boolean ours(KeyMapping v0) {
+		return v0.name.equals("Zoom") || v0.name.equals("Voice Chat") || v0.name.equals("Push to Talk") || v0.name.equals("Emote Wheel");
+	}
+
+	public static void resetMapping() {
+		MAP.clear();
+
+		for (KeyMapping v0 : ALL.values()) {
+			if (ours(v0)) {
+				MAP.put(v0.key, v0);
+			}
+		}
+
+		for (KeyMapping v0 : ALL.values()) {
+			if (!ours(v0)) {
+				MAP.put(v0.key, v0);
+			}
+		}
+"""),
+     ("		ALL.put(v0, this);\n", "		ALL.put(v0, this);\n		if (v0.equals(\"Zoom\")) {\n			ZOOM = this;\n		}\n\n"))
+edit("net/minecraft/client/player/KeyboardInput", ("this.options.keyShift.isDown()", f"{MODS}SNEAK.sneak(this.options.keyShift.isDown())"))
+edit("net/minecraft/client/player/LocalPlayer", ("v5 && this.minecraft.options.keySprint.isDown()) {", f"v5 && (this.minecraft.options.keySprint.isDown() || {MODS}SPRINT.isOn())) {{"))
+edit("net/minecraft/client/MouseHandler",
+     ("			boolean v3 = this.minecraft.options.discreteMouseScroll().get();\n", f"			if ({MODS}ZOOM.wheel(v2)) {{\n				return;\n			}}\n\n			boolean v3 = this.minecraft.options.discreteMouseScroll().get();\n"),
+     ("				this.minecraft.player.turn(v7, v8 * v13);\n", f"				if ({MODS}FREELOOK.looking()) {{\n					{MODS}FREELOOK.turn(v7, v8 * v13);\n				}} else {{\n					this.minecraft.player.turn(v7, v8 * v13);\n				}}\n"))
+edit("net/minecraft/client/Camera", ("		this.setRotation(v1.getViewYRot(v4), v1.getViewXRot(v4));\n",
+      f"		if (v1 == net.minecraft.client.Minecraft.getInstance().player && {MODS}FREELOOK.looking()) {{\n			this.setRotation({MODS}FREELOOK.yaw(), {MODS}FREELOOK.pitch());\n		}} else {{\n			this.setRotation(v1.getViewYRot(v4), v1.getViewXRot(v4));\n		}}\n\n"))
+edit("net/minecraft/client/Minecraft",
+     ("			while (this.options.keyAttack.consumeClick()) {\n			}\n", f"			while (this.options.keyAttack.consumeClick()) {{\n				{MODS}OLD.punch();\n			}}\n"))
+edit("net/minecraft/client/renderer/GameRenderer",
+     ("0.85714287F);\n			}\n\n			return v3;\n", f"0.85714287F);\n			}}\n\n			return v3 * {MODS}ZOOM.factor();\n"),
+     ("	private void bobHurt(PoseStack v0, float v1) {\n		if (", f"	private void bobHurt(PoseStack v0, float v1) {{\n		if (!{MODS}NO_SHAKE.isOn() && "),
+     ("				this.itemActivationTicks--;\n", f"				this.itemActivationTicks = Math.max(0, this.itemActivationTicks - {MODS}TOTEM_POP.step());\n"),
+     ("			float v4 = (v3 + v2) / 40.0F;\n", f"			float v4 = Math.min(1.0F, (v3 + v2 * {MODS}TOTEM_POP.step()) / 40.0F);\n"),
+     ("			float v12 = 50.0F + 175.0F * Mth.sin(v8);\n", f"			float v12 = (50.0F + 175.0F * Mth.sin(v8)) * {MODS}TOTEM_POP.size();\n"))
+edit("net/minecraft/client/renderer/ScreenEffectRenderer", ("* 0.24F, -0.3F, 0.0F);", f"* 0.24F, {MODS}LOW_FIRE.isOn() ? -0.55F : -0.3F, 0.0F);"))
+edit("net/minecraft/client/renderer/LightTexture", ("float v29 = this.minecraft", f"float v29 = {MODS}FULLBRIGHT.isOn() ? 15.0F : this.minecraft"))
+edit("net/minecraft/client/multiplayer/ClientPacketListener", ("ParticleTypes.TOTEM_OF_UNDYING, 30);", f"ParticleTypes.TOTEM_OF_UNDYING, {MODS}TOTEM_POP.dust());"))
+edit("net/minecraft/client/multiplayer/ClientLevel",
+     ("		boolean v2 = this.effects().constantAmbientLight();\n		if (!v1) {", f"		boolean v2 = this.effects().constantAmbientLight();\n		if (!v1 || {MODS}NO_SHADING.isOn()) {{"),
+     ("	@Override\n	public float getShade(", f"""	@Override
+	public float getTimeOfDay(float v0) {{
+		long v1 = {MODS}SKY.time();
+		return v1 < 0L ? super.getTimeOfDay(v0) : this.dimensionType().timeOfDay(v1);
+	}}
+
+	@Override
+	public float getRainLevel(float v0) {{
+		return {MODS}SKY.dry() ? 0.0F : super.getRainLevel(v0);
+	}}
+
+	/** The sky is only painted dry: a trident still flies in the rain that there is. */
+	@Override
+	public boolean isRaining() {{
+		return super.getRainLevel(1.0F) > 0.2;
+	}}
+
+	@Override
+	public float getShade("""))
+edit("net/minecraft/client/renderer/LevelRenderer",
+     ("				VertexConsumer v53 = v22.getBuffer(RenderType.lines());\n", f"				VertexConsumer v53 = v22.getBuffer({MODS}OUTLINE.line());\n"),
+     ("v6.getZ() - v5, 0.0F, 0.0F, 0.0F, 0.4F);", f"v6.getZ() - v5, {MODS}OUTLINE.part(16), {MODS}OUTLINE.part(8), {MODS}OUTLINE.part(0), {MODS}OUTLINE.alpha());"))
+edit("net/minecraft/client/renderer/entity/EntityRenderDispatcher",  # not in the pictures of an entity in a menu: those have no shadow
+     ("			if (this.renderHitBoxes && !v0.isInvisible()", f"			boolean boxed = this.shouldRenderShadow && ({MODS}HITBOXES.draw(v0, v6, v7, v5) || {MODS}ELYTRA_HITBOX.draw(v0, v6, v7, v5));\n			if (!boxed && this.renderHitBoxes && !v0.isInvisible()"))
+edit("net/minecraft/client/renderer/RenderStateShard", *[
+     (f'		"{n}glint_texturing", () -> setupGlintTexturing({f}F), () -> RenderSystem.resetTextureMatrix()\n',
+      f'		"{n}glint_texturing", () -> {{\n			setupGlintTexturing({f}F);\n			{MODS}GLINT.begin();\n		}}, () -> {{\n			{MODS}GLINT.end();\n			RenderSystem.resetTextureMatrix();\n		}}\n') for n, f in (("", "8.0"), ("entity_", "0.16"))])
+edit("net/minecraft/client/renderer/entity/ItemRenderer",
+     ("				if (hasAnimatedTexture(v0) && v0.hasFoil()) {\n", f"				if (hasAnimatedTexture(v0) && v0.hasFoil() && !{MODS}GLINT.none(false)) {{\n"),
+     ("		return v3 ? VertexMultiConsumer.create(v0.getBuffer(v2 ? RenderType.armorGlint()", f"		return v3 && !{MODS}GLINT.none(true) ? VertexMultiConsumer.create(v0.getBuffer(v2 ? RenderType.armorGlint()"),
+     ("		if (v3) {\n			return Minecraft.useShaderTransparency()", f"		if (v3 && !{MODS}GLINT.none(false)) {{\n			return Minecraft.useShaderTransparency()"),
+     ("		return v3 ? VertexMultiConsumer.create(v0.getBuffer(v2 ? RenderType.glintDirect()", f"		return v3 && !{MODS}GLINT.none(false) ? VertexMultiConsumer.create(v0.getBuffer(v2 ? RenderType.glintDirect()"))
+edit("net/minecraft/client/renderer/entity/player/PlayerRenderer",
+     ("		ItemStack v2 = v0.getItemInHand(v1);\n		if (v2.isEmpty()) {\n", f"		if ({MODS}OLD.blocks(v0)) {{\n			return v1 == InteractionHand.MAIN_HAND ? HumanoidModel.ArmPose.BLOCK : HumanoidModel.ArmPose.EMPTY;\n		}}\n\n		ItemStack v2 = v0.getItemInHand(v1);\n		if (v2.isEmpty()) {{\n"))
+edit("net/minecraft/client/renderer/entity/layers/ItemInHandLayer",
+     ("		if (!v1.isEmpty()) {\n			v4.pushPose();", f"		if (!v1.isEmpty() && !{MODS}OLD.hides(v0, v1)) {{\n			v4.pushPose();"))
+edit("net/minecraft/client/renderer/ItemInHandRenderer",
+     ("			float v3 = v0.getAttackStrengthScale(1.0F);\n", f"			float v3 = {MODS}OLD.still() ? 1.0F : v0.getAttackStrengthScale(1.0F);\n"),
+     ("		if (!v0.isScoping()) {\n", f"		if (!v0.isScoping() && !(v3 == InteractionHand.OFF_HAND && {MODS}OLD.hides(v0, v5))) {{\n"),
+     ("				boolean v23 = v11 == HumanoidArm.RIGHT;\n				if (v0.isUsingItem()", f"""				boolean v23 = v11 == HumanoidArm.RIGHT;
+				if (v10 && {MODS}OLD.blocks(v0)) {{
+					this.applyItemArmTransform(v7, v11, v6);
+					if (v4 > 0.0F) {{
+						this.applyItemArmAttackTransform(v7, v11, v4);
+					}}
+
+					eaglercraftonline.mods.game.OldAnimations.pose(v7, v11);
+				}} else if (v0.isUsingItem()"""),
+     ("							this.applyEatTransform(v7, v1, v11, v5);\n							this.applyItemArmTransform(v7, v11, v6);\n",
+      f"							this.applyEatTransform(v7, v1, v11, v5);\n							this.applyItemArmTransform(v7, v11, v6);\n							if (v4 > 0.0F && {MODS}OLD.isOn()) {{\n								this.applyItemArmAttackTransform(v7, v11, v4);\n							}}\n\n"),
+     ("							this.applyItemArmTransform(v7, v11, v6);\n							v7.translate(v24 * -0.2785682F,", f"							this.applyItemArmTransform(v7, v11, v6);\n							if (v4 > 0.0F && {MODS}OLD.isOn()) {{\n								this.applyItemArmAttackTransform(v7, v11, v4);\n							}}\n\n							v7.translate(v24 * -0.2785682F,"))
