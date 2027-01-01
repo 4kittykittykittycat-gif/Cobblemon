@@ -1,0 +1,6 @@
+--- a/net/minecraft/client/MouseHandler.java
++++ b/net/minecraft/client/MouseHandler.java
+@@ -63,2 +63,3 @@
+ 
++				eaglercraftonline.mods.Mods.click(v5);
+ 				this.activeButton = v5;

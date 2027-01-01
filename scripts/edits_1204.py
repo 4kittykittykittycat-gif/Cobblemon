@@ -1032,3 +1032,55 @@ edit("net/minecraft/client/sounds/LoopingAudioStream",
      ("	private final BufferedInputStream bufferedInputStream;\n", "	private final ByteArrayInputStream bufferedInputStream;\n"),
      ("		this.bufferedInputStream = new BufferedInputStream(v1);\n		this.bufferedInputStream.mark(Integer.MAX_VALUE);\n",
       "		this.bufferedInputStream = new ByteArrayInputStream(v1.readAllBytes());\n		v1.close();\n"))
+
+# --- client mods (eaglercraftonline/mods): the menu, and what stands on the screen
+MODS = "eaglercraftonline.mods.Mods."
+edit("net/minecraft/client/Options",  # all keys of ours are in Minecraft's own Controls
+     ("	public final KeyMapping[] keyMappings = ArrayUtils.addAll(\n", "	public final KeyMapping keyMods = new KeyMapping(\"Client Mods\", 344, \"key.categories.misc\");\n	public final KeyMapping[] keyMappings = ArrayUtils.addAll(\n"),
+     ("			this.keyAdvancements\n		}),", "			this.keyAdvancements,\n			this.keyMods\n		}),"))
+edit("net/minecraft/client/gui/Gui",
+     ("					v0.blitSprite(CROSSHAIR_SPRITE, (this.screenWidth - 15) / 2, (this.screenHeight - 15) / 2, 15, 15);\n",
+      f"""					v0.pose().pushPose();
+					v0.pose().translate({MODS}CENTERED.x(), {MODS}CENTERED.y(), 0.0);
+					if ({MODS}CROSSHAIR.now()) {{
+						{MODS}CROSSHAIR.draw(v0, (this.screenWidth - 15) / 2 + 7, (this.screenHeight - 15) / 2 + 7);
+						RenderSystem.enableBlend();
+						RenderSystem.blendFuncSeparate(
+							GlStateManager.SourceFactor.ONE_MINUS_DST_COLOR,
+							GlStateManager.DestFactor.ONE_MINUS_SRC_COLOR,
+							GlStateManager.SourceFactor.ONE,
+							GlStateManager.DestFactor.ZERO
+						);
+					}} else {{
+						v0.blitSprite(CROSSHAIR_SPRITE, (this.screenWidth - 15) / 2, (this.screenHeight - 15) / 2, 15, 15);
+					}}
+
+					v0.pose().popPose();
+"""),
+     ("			this.renderHearts(v0, v1, v8, v10, v14, v18, v11, v2, v5, v12, v3);\n", f"			this.renderHearts(v0, v1, v8, v10, v14, v18, v11, v2, v5, v12, v3);\n			if ({MODS}APPLE_SKIN.isOn()) {{\n				{MODS}APPLE_SKIN.health(v0, v1, v8, v10, v14);\n			}}\n\n"),
+     ("				v16 -= 10;\n", f"				if ({MODS}APPLE_SKIN.isOn()) {{\n					{MODS}APPLE_SKIN.food(v0, v1, v9, v10);\n					RenderSystem.enableBlend();\n				}}\n\n				v16 -= 10;\n"),
+     ("		if (!v1.isEmpty() && !(this.minecraft.screen instanceof EffectRenderingInventoryScreen", f"		if (!{MODS}EFFECTS.isOn() && !v1.isEmpty() && !(this.minecraft.screen instanceof EffectRenderingInventoryScreen"),
+     ("		this.renderEffects(v0);\n", f"		this.renderEffects(v0);\n		{MODS}draw(v0, this.screenWidth, this.screenHeight);\n"))
+edit("net/minecraft/client/gui/screens/Screen",
+     ("		return v1.getTooltipLines(v0.player, v0.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL);\n",
+      f"		return {MODS}tooltip(v1, v1.getTooltipLines(v0.player, v0.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL));\n"))
+edit("net/minecraft/client/MouseHandler", ("				this.activeButton = v5;\n", f"				{MODS}click(v5);\n				this.activeButton = v5;\n"))
+edit("net/minecraft/client/multiplayer/MultiPlayerGameMode", ("		this.ensureHasSentCarriedItem();\n		this.connection.send(ServerboundInteractPacket.createAttackPacket(", f"		this.ensureHasSentCarriedItem();\n		{MODS}REACH.hit(v1);\n		this.connection.send(ServerboundInteractPacket.createAttackPacket("))
+edit("net/minecraft/client/multiplayer/ClientPacketListener", ("			switch (v0.getEventId()) {\n				case 21:\n", f"			if (v0.getEventId() == 30) {{\n				{MODS}SHIELD.broke(v1);\n			}}\n\n			switch (v0.getEventId()) {{\n				case 21:\n"))
+edit("net/minecraft/client/gui/screens/PauseScreen",
+     ("		Component v2 = this.minecraft.isLocalServer() ? RETURN_TO_MENU", "		v1.addChild(Button.builder(Component.literal(\"Client Mods\"), v0x -> this.minecraft.setScreen(new eaglercraftonline.mods.ModsScreen(this))).width(204).build(), 2);\n		Component v2 = this.minecraft.isLocalServer() ? RETURN_TO_MENU"))
+edit("net/minecraft/client/gui/screens/TitleScreen",
+     ("	@Override\n	public void tick() {\n", """	@Override
+	public boolean keyPressed(int key, int scan, int modifiers) {
+		if (this.minecraft.options.keyMods.matches(key, scan)) {
+			this.minecraft.setScreen(new eaglercraftonline.mods.ModsScreen(this));
+			return true;
+		}
+
+		return super.keyPressed(key, scan, modifiers);
+	}
+
+	@Override
+	public void tick() {
+"""))
+edit("net/minecraft/client/renderer/GameRenderer", ("				this.minecraft.getToasts().render(v10);\n", "				if (!(this.minecraft.screen instanceof eaglercraftonline.mods.FlatScreen)) {\n					this.minecraft.getToasts().render(v10);\n				}\n\n"))

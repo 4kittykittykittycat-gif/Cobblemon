@@ -7,3 +7,10 @@
 +		}
 +
  		this.minecraft.getChatListener().handleSystemMessage(v0.content(), v0.overlay());
+@@ -989,2 +993,6 @@
+ 		if (v1 != null) {
++			if (v0.getEventId() == 30) {
++				eaglercraftonline.mods.Mods.SHIELD.broke(v1);
++			}
++
+ 			switch (v0.getEventId()) {
