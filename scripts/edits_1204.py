@@ -402,6 +402,10 @@ s = s.replace(old, "			v1.addChild(this.openScreenButton(Component.literal(\"Rea
 (R / "net/minecraft/client/gui/screens/PauseScreen.java").write_text(s)
 
 # --- Java servers, through the player's Wisp region
+# a typed address can be a link, with spaces, or wss:// (B-1301). It was only in the patches once and got lost when they were made anew: everything belongs here
+edit("net/minecraft/client/multiplayer/resolver/ServerAddress",
+     ("				HostAndPort v1 = HostAndPort.fromString(v0).withDefaultPort(25565);\n", "				HostAndPort v1 = HostAndPort.fromString(" + HOSTED + "WispTcp.address(v0)).withDefaultPort(25565);\n"),
+     ("			HostAndPort v1 = HostAndPort.fromString(v0);\n", "			HostAndPort v1 = HostAndPort.fromString(" + HOSTED + "WispTcp.address(v0));\n"))
 edit("net/minecraft/client/multiplayer/resolver/ServerNameResolver",
      ("	public Optional<ResolvedServerAddress> resolveAddress(ServerAddress v0) {\n",
       "	public Optional<ResolvedServerAddress> resolveAddress(ServerAddress v0) {\n		if (" + HOSTED + "EaglerHosted.isActive()) {\n			return " + HOSTED + "WispTcp.resolve(v0);\n		}\n\n"),
